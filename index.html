@@ -366,6 +366,16 @@ function library(sub){const ups=uploads(sub);let h=sub?addBtn:"";
  h+=`<h2 class="sec">My uploads</h2>`;
  ups.forEach(u=>{h+=`<div class="card"><div class="row"><span class="ic">${KINDS[u.kind][0]}</span><div class="sp" style="min-width:0;overflow-wrap:anywhere"><b>${e(u.name)}</b><div class="mut">${KINDS[u.kind][1]} · ${u.groups.reduce((a,g)=>a+g.items.length,0)} items · ${e(u.groups.map(g=>g.topic).join(", "))}</div></div><button class="btn alt" data-del="${u.id}">${armDel===u.id?"Tap again":"Delete"}</button></div></div>`});
  return h}
+let pasted="",pasteErr="";
+function manual(){if(!upKind)return `<div class="card"><b>3. Sort with Claude</b><div class="mut">Pick what you are adding first.</div></div>`;
+ return `<div class="card"><b>3. Copy the prompt</b><div class="acts"><button class="btn" data-cprompt="1">Copy prompt</button></div></div>
+ <div class="card"><b>4. Ask Claude</b><div class="mut">Open Claude, attach your file (text, PDF or photos), paste the prompt and send. When Claude finishes, copy its answer.</div><div class="acts"><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">Open Claude ↗</a></div></div>
+ <div class="card"><b>5. Paste the answer here</b><textarea id="reply" rows="6" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit">${e(pasted)}</textarea>${pasteErr?`<div style="margin:6px 0">⚠️ ${e(pasteErr)}</div>`:""}<div class="acts"><button class="btn" data-check="1">Check answer</button></div></div>`}
+function readReply(){let data=null;const a=pasted.indexOf("{"),z=pasted.lastIndexOf("}");try{data=JSON.parse(pasted.slice(a,z+1))}catch(x){}
+ const {groups,cut}=cleanGroups(data&&data.groups);if(!groups.length){pasteErr="That did not work. Copy Claude’s whole answer and paste it again. If it was cut off, send fewer pages.";return}
+ const sub=upSub,kind=upKind;pasted=pasteErr="";job={busy:false,notes:cut?["Too much for one upload, so the end was left out."]:[],
+  result:{id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),sub,kind,name:KINDS[kind][1]+", "+new Date().toLocaleDateString(),groups}};scrollTo(0,0)}
+document.addEventListener("input",ev=>{if(ev.target.id==="reply")pasted=ev.target.value});
 function addView(){let h=`<button class="chip" data-home="1">← Topics</button><h1 style="margin-top:12px">➕ Add material</h1>`;
  if(job){if(job.busy)return h+`<div class="card"><b>⏳ ${e(job.msg)}</b><div class="mut">Keep this page open. A long file can take a few minutes.</div><div class="acts"><button class="btn alt" data-stop="1">Stop</button></div></div>`;
   if(job.error&&!job.result)return h+`<div class="card"><b>⚠️ ${e(job.error)}</b><div class="acts"><button class="btn" data-drop="1">Try again</button></div></div>`;
@@ -374,9 +384,10 @@ function addView(){let h=`<button class="chip" data-home="1">← Topics</button>
  if(upSub===null)upSub=S.sub;
  h+=`<div class="card"><b>1. Subject</b><select id="us" style="margin-top:8px">${SUBJ.map((s,k)=>`<option value="${k}" ${k===upSub?"selected":""}>${s[0]}</option>`).join("")}</select></div>
  <div class="card"><b>2. What are you adding?</b><div class="chips" style="flex-wrap:wrap;margin-top:8px">${Object.entries(KINDS).map(([k,v])=>`<button class="chip ${upKind===k?"on":""}" data-kind="${k}">${v[0]} ${v[1]}</button>`).join("")}</div></div>
- <div class="card"><b>3. What kind of file?</b>`;
+ `;
+ if(!smp)return h+manual();
+ h+=`<div class="card"><b>3. What kind of file?</b>`;
  if(!upKind)h+=`<div class="mut">Pick what you are adding first.</div>`;
- else if(!smp)h+=`<div class="mut">Not ready yet. Sorting with Claude by copy and paste comes in the next update.</div>`;
  else h+=`<div class="acts"><label class="btn">📄 Text file<input type="file" data-file="txt" accept=".txt,.md,text/plain" hidden></label><label class="btn">📕 PDF<input type="file" data-file="pdf" accept=".pdf,application/pdf" hidden></label>${smpImages?`<label class="btn">📷 Scanned photos<input type="file" data-file="img" accept="image/*" multiple hidden></label>`:""}</div>
  <div class="mut" style="margin-top:8px">${smpImages?"":"Photos cannot be read in this view. "}Reading uses your Claude usage limit. Only the sorted notes are kept, not the file.</div>`;
  return h+"</div>"}
@@ -427,9 +438,10 @@ async function process(files,type){const sub=upSub,kind=upKind,j=job={busy:true,
 document.addEventListener("change",ev=>{const t=ev.target;
  if(t.id==="us")upSub=+t.value;
  else if(t.dataset.file&&t.files.length&&!(job&&job.busy))process([...t.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),t.dataset.file)});
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-add],[data-home],[data-kind],[data-stop],[data-drop],[data-save],[data-del],[data-ui]");if(!b)return;const d=b.dataset;
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-add],[data-home],[data-kind],[data-stop],[data-drop],[data-save],[data-del],[data-ui],[data-cprompt],[data-check]");if(!b)return;const d=b.dataset;
  if(d.ui){const [mode,id,topic,j]=d.ui.split("|"),u=S.up[id],g=u&&u.groups.find(g=>g.topic.toLowerCase()===topic.toLowerCase());if(!g)return;const it=g.items[+j];copy(mode==="c"?topic+": "+it:P[S.style][1].replace(/\{T\}/g,()=>topic+" — focus on: "+it));return}
- if(d.add){view="add";cur=null;upSub=S.sub;scrollTo(0,0)}else if(d.home){view="topics";cur=null}else if(d.kind)upKind=d.kind;
+ if(d.cprompt){const known=[...new Set([...(upSub?[]:TP.map(t=>t[0])),...uploads(upSub).flatMap(u=>u.groups.map(g=>g.topic))])];copy(ask(upKind,upSub,known)+"\n\nThe material is in the file I attached. Put your whole reply in one code block.");return}
+ if(d.check){readReply()}else if(d.add){view="add";cur=null;upSub=S.sub;scrollTo(0,0)}else if(d.home){view="topics";cur=null}else if(d.kind)upKind=d.kind;
  else if(d.stop){job.ctl.abort();job=null}else if(d.drop)job=null;
  else if(d.save){const u=job.result;S.up[u.id]=u;if(!save()){delete S.up[u.id];toast("This device is out of space. Delete an old upload.",3500);return}pushUp(u);job=null;upKind=null;view="topics";cur=null;if(S.sub!==u.sub){S.sub=u.sub;touch()}scrollTo(0,0);toast("Saved ✓")}
  else if(d.del){if(armDel!==d.del)armDel=d.del;else{S.up[d.del]={id:d.del,t:Date.now(),del:true};save();pushUp(S.up[d.del]);armDel=null;toast("Deleted")}}
