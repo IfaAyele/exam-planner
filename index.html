@@ -241,7 +241,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   h+=`<h1>⚙️ Settings</h1><div class="card"><b>Appearance</b><div class="chips" style="margin-top:8px;flex-wrap:wrap">${[["auto","🌗 Auto"],["light","☀️ Light"],["dark","🌙 Dark"],["midnight","🌌 Midnight"],["ocean","🌊 Ocean"],["forest","🌲 Forest"],["sunset","🌅 Sunset"],["candy","🍬 Candy"],["paper","📜 Paper"]].map(x=>`<button class="chip ${S.theme===x[0]?"on":""}" data-th="${x[0]}">${x[1]}</button>`).join("")}</div>
   <div class="mut">Pick a look. Auto follows your phone’s dark mode.</div></div>
   <div class="card"><b>Fun mode</b><div class="chips" style="margin-top:8px"><button class="chip ${S.fun?"on":""}" data-fun="1">🎉 On</button><button class="chip ${S.fun?"":"on"}" data-fun="0">😐 Off</button><button class="chip" data-jk="1">😂 Tell me a joke</button></div><div class="mut">Jokes, memes and confetti while you study.</div></div>
-  <div class="card"><b>Your data</b><div class="mut" style="margin:6px 0 10px" id="st">${status}</div><button class="btn" id="ex">Export backup</button> <label class="btn alt">Import backup<input type="file" id="im" accept=".json" hidden></label> <button class="btn alt" id="rs">Reset progress</button></div>
+  ${syncCard()}<div class="card"><b>Your data</b><div class="mut" style="margin:6px 0 10px" id="st">${status}</div><button class="btn" id="ex">Export backup</button> <label class="btn alt">Import backup<input type="file" id="im" accept=".json" hidden></label> <button class="btn alt" id="rs">Reset progress</button></div>
   <div class="card mut">Rankings lean on the 2017 official paper, then the 2018 mock, with 2016 (partial) and 2004–2008 as support. Past papers show what is likely, not guaranteed.</div>`;
  }
  a.innerHTML=h;
@@ -270,7 +270,7 @@ function merge(d){let ch=false;const m=(d&&d.m)||{};for(const k in m){if(/^(\d+s
  const o=d&&d.set;if(o&&o.t>(S.st||0)){setPrefs(o);S.st=o.t;ch=true}
  const k=d&&d.sk;if(Array.isArray(k)&&Number.isInteger(k[0])&&k[1]>((S.sk||[0,0])[1])){S.sk=[k[0],k[1]];ch=true}
  if(ch){apply();save()}return ch}
-async function push(){if(!ready)return;dirty=true;if(busy)return;busy=true;
+async function push(){gsched();if(!ready)return;dirty=true;if(busy)return;busy=true;
  try{while(dirty){dirty=false;await ref.set({m:{...S.m},last:S.last||null,q:{...S.q},set:prefs(),sk:S.sk||null,setup:!!S.setup})}say("☁️ Synced to your Claude account.")}catch(x){say("⚠️ Cloud save failed. Still saved on this device.")}busy=false}
 async function cloud(){if(!window.claude||!claude.use)return;
  dl=await claude.use("downloads");
@@ -322,7 +322,7 @@ addEventListener("keydown",ev=>{if(ev.key==="Escape")closeJoke()});
 function closeWelcome(){const w=$("wel");if(w)w.remove()}
 function finish(){S.setup=1;save();push();closeWelcome()}
 function welcome(){if(S.setup)return;const w=document.createElement("div");w.className="jo wl";w.id="wel";
- w.innerHTML=`<div class="card" style="width:100%;max-width:360px;text-align:center"><h1>👋 Welcome!</h1>${window.claude?'<p><b>Sign in</b><br><span class="mut" id="ws">Checking your Claude sign-in…</span></p>':""}<p><b>Have a backup file?</b></p><label class="btn">📂 Import backup<input type="file" id="wim" accept=".json" hidden></label><p><button class="btn alt" id="wsk">No backup, start fresh 🚀</button></p></div>`;
+ w.innerHTML=`<div class="card" style="width:100%;max-width:360px;text-align:center"><h1>👋 Welcome!</h1>${window.claude?'<p><b>Sign in</b><br><span class="mut" id="ws">Checking your Claude sign-in…</span></p>':""}<p><b>Have a backup file?</b></p><label class="btn">📂 Import backup<input type="file" id="wim" accept=".json" hidden></label><p><button class="btn alt" id="wsk">No backup, start fresh 🚀</button></p><p class="mut">Already use Sync to cloud? Tap start fresh, then open Settings → Sync to cloud.</p></div>`;
  document.body.appendChild(w);$("wsk").onclick=finish}
 const wsay=()=>{const x=$("ws");if(x)x.textContent=ref?"✅ Signed in. Cloud save is on.":"⚠️ Cloud not connected. You can still study on this device."};
 // ---- Uploads: the person's own material, sorted into topics by their Claude account ----
@@ -344,7 +344,7 @@ const itemsFor=(sub,topic)=>uploads(sub).flatMap(u=>u.groups.filter(g=>g.topic.t
 const countFor=(sub,topic)=>itemsFor(sub,topic).reduce((a,x)=>a+x.items.length,0);
 const upText=(sub,topic)=>itemsFor(sub,topic).map(x=>x.items.join(" ")).join(" ");
 function mergeUp(list){let ch=false;for(const raw of list){const u=cleanUpload(raw);if(u&&u.t>((S.up[u.id]||{}).t||0)){S.up[u.id]=u;ch=true}}if(ch)save();return ch}
-async function pushUp(u){if(!upRef)return;try{await upRef.doc(u.id).set(u)}catch(x){toast("Upload saved on this device, cloud save failed",3000)}}
+async function pushUp(u){gsched();if(!upRef)return;try{await upRef.doc(u.id).set(u)}catch(x){toast("Upload saved on this device, cloud save failed",3000)}}
 function watchUploads(db,id){const ref=db.collection("data/users/"+id+"/lib/uploads");let first=true;
  ref.onSnapshot(sn=>{if(sn.metadata.fromCache)return;const docs=sn.docs.map(d=>d.data()),ch=mergeUp(docs.map(d=>JSON.parse(JSON.stringify(d))));upRef=ref;
   if(first){first=false;const have={};docs.forEach(d=>have[d.id]=d.t);Object.values(S.up).filter(u=>u.t>(have[u.id]||0)).forEach(pushUp)}
@@ -446,5 +446,66 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-add],[da
  else if(d.save){const u=job.result;S.up[u.id]=u;if(!save()){delete S.up[u.id];toast("This device is out of space. Delete an old upload.",3500);return}pushUp(u);job=null;upKind=null;view="topics";cur=null;if(S.sub!==u.sub){S.sub=u.sub;touch()}scrollTo(0,0);toast("Saved ✓")}
  else if(d.del){if(armDel!==d.del)armDel=d.del;else{S.up[d.del]={id:d.del,t:Date.now(),del:true};save();pushUp(S.up[d.del]);armDel=null;toast("Deleted")}}
  render()});
+// ---- Sync to cloud: private GitHub repository ----
+const GK="physgh";let G={};try{G=JSON.parse(localStorage.getItem(GK)||"{}")||{}}catch(e){G={}}
+G.sha=typeof G.sha==="string"?G.sha:"";G.up=G.up||{};
+const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
+let gmsg="",gbusy=false,gagain=false,gtimer=null,gsure=false,gin={repo:G.repo||"",token:""};
+const gon=()=>!!(G.repo&&G.token);
+const genc=s=>{const b=new TextEncoder().encode(s);let t="";for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(t)};
+const gdec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function gapi(method,path,body){
+ const r=await fetch("https://api.github.com/repos/"+G.repo+path,{method,cache:"no-store",headers:{Authorization:"Bearer "+G.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===404&&method==="GET")return null;
+ if(!r.ok){const x=new Error("http");x.status=r.status;throw x}
+ return r.json()}
+async function gread(p){const j=await gapi("GET","/contents/"+p);if(!j||!j.content)return null;return {sha:j.sha,data:JSON.parse(gdec(j.content))}}
+const gput=(path,data,sha)=>gapi("PUT","/contents/"+path,{message:"sync",content:genc(JSON.stringify(data)),...(sha?{sha}:{})});
+function gui(m,bad){gmsg=(bad?"⚠️ ":"")+m;say(gmsg);const x=document.getElementById("gs");if(x)x.textContent=gmsg}
+function gerr(x){const c=x&&x.status;
+ if(c===401)return "GitHub did not accept the token. It may have expired. Make a new token and connect again.";
+ if(c===403)return "The token is not allowed to write. Make a new token with Contents: Read and write, or try again in a few minutes.";
+ if(c===404)return "Repository not found, or the token has no access to it. Check the name and the token.";
+ if(c===409||c===422)return "Two devices changed things at once. Tap Sync now to try again.";
+ if(x instanceof TypeError)return "No internet. Your changes are saved here and will sync later.";
+ return "Sync failed"+(c?" (code "+c+")":"")+". Your changes are saved on this device."}
+async function gpull(){let ch=false;const s=await gread("state.json");
+ if(s){G.sha=s.sha;if(merge(s.data))ch=true;if(s.data&&s.data.setup&&!S.setup){S.setup=1;save();closeWelcome()}}else G.sha="";
+ const dir=await gapi("GET","/contents/up");
+ if(Array.isArray(dir))for(const f of dir){const m=/^(u[a-z0-9]{6,30})\.json$/.exec(f.name);if(!m)continue;const id=m[1];if((G.up[id]||{}).sha===f.sha)continue;
+  const j=await gread("up/"+f.name);if(!j||!j.data)continue;if(mergeUp([j.data]))ch=true;G.up[id]={sha:f.sha,t:Number(j.data.t)||0}}
+ gsave();return ch}
+async function gpushAll(){
+ for(const u of Object.values(S.up)){const r=G.up[u.id];if(r&&r.t>=u.t)continue;const res=await gput("up/"+u.id+".json",u,r&&r.sha);G.up[u.id]={sha:res.content.sha,t:u.t};gsave()}
+ const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,setup:!!S.setup},str=JSON.stringify(body);
+ if(str!==G.last){const res=await gput("state.json",body,G.sha);G.sha=res.content.sha;G.last=str;gsave()}}
+async function gsync(){if(!gon())return;if(gbusy){gagain=true;return}gbusy=true;let changed=false;
+ try{for(let n=0;n<3;n++){gagain=false;gui("Syncing…");if(await gpull())changed=true;
+   try{await gpushAll();break}catch(x){if((x.status===409||x.status===422)&&n<2)continue;throw x}}
+  gui("✅ Synced "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));
+  if(changed&&!/text|password/.test((document.activeElement||{}).type||""))render()}
+ catch(x){gui(gerr(x),true)}
+ gbusy=false;if(gagain)gsched()}
+function gsched(){if(!gon())return;clearTimeout(gtimer);gtimer=setTimeout(gsync,2000)}
+async function gconnect(){const repo=gin.repo.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/+$/,""),tok=gin.token.trim();
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){gui("Type the repository like USERNAME/exam-data",1);return}
+ if(!tok){gui("Paste your token first.",1);return}
+ const old=G;G={repo,token:tok,sha:"",up:{}};gui("Checking…");
+ try{const info=await gapi("GET","");
+  if(!info)throw {status:404};
+  if(info.private!==true){G=old;gui("This repository is Public, so anyone could read your data. Make it Private in GitHub (Settings, then Danger Zone), then try again.",1);return}
+  if(info.permissions&&info.permissions.push===false){G=old;gui("This token can only read. Make a new token with Contents: Read and write.",1);return}
+  gin.token="";gsave();gmsg="";render();gsync()}
+ catch(x){G=old;gui(gerr(x),1)}}
+function syncCard(){const f='style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit" autocapitalize="off" autocorrect="off" spellcheck="false"';
+ let h=`<div class="card"><b>☁️ Sync to cloud</b>`;
+ if(gon())return h+`<div class="mut" style="margin:6px 0">Saving to your private repository <b>${e(G.repo)}</b>.</div><div class="mut" id="gs" style="margin-bottom:10px">${e(gmsg||"Connected")}</div><div class="acts"><button class="btn" data-gsync="1">Sync now</button><button class="btn alt" data-gout="1">${gsure?"Tap again to disconnect":"Disconnect"}</button></div></div>`;
+ return h+`<div class="mut" style="margin:6px 0 10px">Saves your progress and uploads to a private GitHub repository, so every device shows the same data.</div><input type="text" id="grepo" placeholder="USERNAME/exam-data" value="${e(gin.repo)}" ${f}><div style="height:8px"></div><input type="password" id="gtok" placeholder="Token (starts with github_pat_)" value="${e(gin.token)}" ${f}><div class="mut" id="gs" style="margin:8px 0">${e(gmsg)}</div><div class="acts"><button class="btn" data-gconn="1">Connect</button></div></div>`}
+document.addEventListener("input",ev=>{if(ev.target.id==="grepo")gin.repo=ev.target.value;if(ev.target.id==="gtok")gin.token=ev.target.value});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-gconn],[data-gsync],[data-gout]");if(!b)return;
+ if(b.dataset.gconn)gconnect();else if(b.dataset.gsync)gsync();
+ else if(!gsure){gsure=true;render()}else{gsure=false;G={sha:"",up:{}};try{localStorage.removeItem(GK)}catch(x){}gin.token="";gmsg="";say("Saved on this device only.");render();toast("Disconnected")}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)gsync()});
+if(gon())setTimeout(gsync,400);
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
