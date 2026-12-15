@@ -177,8 +177,8 @@ const KEY="physplan1";let S={theme:"auto",done:{},style:1,sub:0,fun:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return e.name!=="QuotaExceededError"}};
 const THEMES=["auto","light","dark","midnight","ocean","forest","sunset","candy","paper"];
-const prefs=()=>({theme:S.theme,style:S.style,fun:S.fun,sub:S.sub,weeks,t:S.st||0});
-function setPrefs(o){if(THEMES.includes(o.theme))S.theme=o.theme;if(P[o.style])S.style=o.style;if(typeof o.fun==="boolean")S.fun=o.fun;if(SUBJ[o.sub])S.sub=o.sub;if(o.weeks===2||o.weeks===4)weeks=S.weeks=o.weeks}
+const prefs=()=>({theme:S.theme,style:S.style,fun:S.fun,sub:S.sub,weeks,qt:S.qt||{},t:S.st||0});
+function setPrefs(o){if(THEMES.includes(o.theme))S.theme=o.theme;if(P[o.style])S.style=o.style;if(typeof o.fun==="boolean")S.fun=o.fun;if(SUBJ[o.sub])S.sub=o.sub;if(o.weeks===2||o.weeks===4)weeks=S.weeks=o.weeks;if(o.qt&&typeof o.qt==="object"){const q={};for(const k in o.qt)if(SUBJ[k]&&Array.isArray(o.qt[k]))q[k]=o.qt[k].map(x=>str(x,80)).filter(Boolean).slice(0,80);S.qt=q}}
 const touch=()=>{S.st=Date.now();save();push()};
 let view="topics",tier="All",cur=null,topicIn="",sq="";
 const $=id=>document.getElementById(id);
@@ -269,6 +269,7 @@ function merge(d){let ch=false;const m=(d&&d.m)||{};for(const k in m){if(/^(\d+s
  const q=(d&&d.q)||{};for(const k in q){const v=q[k];if(QB[k]&&Array.isArray(v)&&v[1]>((S.q&&S.q[k])||[0,0])[1]){S.q=S.q||{};S.q[k]=[v[0]?1:0,v[1]];ch=true}}
  const o=d&&d.set;if(o&&o.t>(S.st||0)){setPrefs(o);S.st=o.t;ch=true}
  const k=d&&d.sk;if(Array.isArray(k)&&Number.isInteger(k[0])&&k[1]>((S.sk||[0,0])[1])){S.sk=[k[0],k[1]];ch=true}
+ const mk=d&&d.mk;if(mk&&typeof mk==="object")for(const id in mk){const u=cleanMk(mk[id]);if(u&&u.id===id&&u.t>(((S.mk||{})[id]||{}).t||0)){S.mk=S.mk||{};S.mk[id]=u;ch=true}}
  if(ch){apply();save()}return ch}
 async function push(){gsched();if(!ready)return;dirty=true;if(busy)return;busy=true;
  try{while(dirty){dirty=false;await ref.set({m:{...S.m},last:S.last||null,q:{...S.q},set:prefs(),sk:S.sk||null,setup:!!S.setup})}say("☁️ Synced to your Claude account.")}catch(x){say("⚠️ Cloud save failed. Still saved on this device.")}busy=false}
@@ -280,10 +281,10 @@ async function cloud(){if(!window.claude||!claude.use)return;
  ref.onSnapshot(sn=>{if(sn.metadata.fromCache)return;const d=sn.exists?sn.data():null,ch=merge(d),first=!ready;ready=true;if(d&&d.setup){S.setup=1;save();closeWelcome()}
   const m=(d&&d.m)||{};if(first&&((S.setup&&!(d&&d.setup))||Object.keys(S.m).some(k=>m[k]!==S.m[k])||JSON.stringify((d&&d.q)||{})!==JSON.stringify(S.q||{})||(S.last&&(!d||!d.last||d.last[1]<S.last[1]))||(S.st||0)>((d&&d.set&&d.set.t)||0)||(S.sk&&(!d||!d.sk||d.sk[1]<S.sk[1]))))push();else say("☁️ Synced to your Claude account.");
   if(ch&&!(document.activeElement&&document.activeElement.type==="text"))render()},()=>say("⚠️ Cloud unavailable. Saved on this device."))}
-document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),up:Object.values(S.up).filter(u=>!u.del)});
+document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),up:Object.values(S.up).filter(u=>!u.del)});
  if(dl){try{await dl.save({filename:"physics_backup.json",data})}catch(x){toast("Backup not saved")}}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="physics_backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast("Backup downloaded ✓")}});
 document.addEventListener("change",async ev=>{if((ev.target.id!=="im"&&ev.target.id!=="wim")||!ev.target.files[0])return;
- try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
+ try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
 const still=()=>!S.fun||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function burst(x,y,n){if(still())return;for(let i=0;i<n;i++){const z=document.createElement("span"),a=Math.PI*2*i/n,r=30+Math.random()*40;z.className="zap";z.textContent="✦";z.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;document.body.appendChild(z);setTimeout(()=>z.remove(),650)}}
 for(let i=0;i<14;i++){const z=document.createElement("span");z.className="star";z.textContent="✦";z.style.cssText=`left:${Math.random()*96}vw;top:${Math.random()*92}vh;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*3}s`;document.body.appendChild(z)}
@@ -477,7 +478,7 @@ async function gpull(){let ch=false;const s=await gread("state.json");
  gsave();return ch}
 async function gpushAll(){
  for(const u of Object.values(S.up)){const r=G.up[u.id];if(r&&r.t>=u.t)continue;const res=await gput("up/"+u.id+".json",u,r&&r.sha);G.up[u.id]={sha:res.content.sha,t:u.t};gsave()}
- const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,setup:!!S.setup},str=JSON.stringify(body);
+ const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,mk:S.mk||{},setup:!!S.setup},str=JSON.stringify(body);
  if(str!==G.last){const res=await gput("state.json",body,G.sha);G.sha=res.content.sha;G.last=str;gsave()}}
 async function gsync(){if(!gon())return;if(gbusy){gagain=true;return}gbusy=true;let changed=false;
  try{for(let n=0;n<3;n++){gagain=false;gui("Syncing…");if(await gpull())changed=true;
@@ -507,5 +508,99 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-gconn],[
  else if(!gsure){gsure=true;render()}else{gsure=false;G={sha:"",up:{}};try{localStorage.removeItem(GK)}catch(x){}gin.token="";gmsg="";say("Saved on this device only.");render();toast("Disconnected")}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)gsync()});
 if(gon())setTimeout(gsync,400);
+// ---- Round 1: topic picker, self-check practice, mistake notebook ----
+const TA='style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-top:6px"';
+function hid(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return "k"+(h>>>0).toString(36)}
+function cleanMk(m){if(!m||typeof m!=="object"||!/^k[a-z0-9]{1,8}$/.test(m.id)||typeof m.t!=="number")return null;if(m.del)return {id:m.id,t:m.t,del:true};
+ if(!SUBJ[m.sub])return null;const q=str(m.q,600);if(!q)return null;
+ return {id:m.id,t:m.t,sub:m.sub,topic:str(m.topic,80)||"General",q,a:str(m.a,300),note:str(m.note,500),fixed:!!m.fixed,src:m.src==="mcq"?"mcq":"up"}}
+S.mk=S.mk||{};
+const mkList=sub=>Object.values(S.mk||{}).filter(m=>!m.del&&m.sub===sub);
+function addMk(sub,topic,q,a,src){q=str(q,600);const id=hid(sub+"|"+topic.toLowerCase()+"|"+q),old=S.mk[id];
+ if((!old||old.del)&&Object.values(S.mk).filter(m=>!m.del).length>=300){toast("Notebook is full (300). Delete some mistakes first.",3500);return null}
+ S.mk[id]={id,t:Date.now(),sub,topic:str(topic,80)||"General",q,a:str(a,300),note:old&&!old.del?old.note:"",fixed:false,src};save();push();return id}
+function setMk(id,patch){const m=S.mk[id];if(!m||m.del)return;S.mk[id]={...m,...patch,t:Date.now()};save();push()}
+function splitAns(t){const m=/^([\s\S]*?)[\s(\[]+(?:ans(?:wer)?|correct(?: answer)?)\s*[:=–-]\s*([\s\S]{1,300}?)[)\]\s]*$/i.exec(t);return m&&m[1].trim().length>8?{q:m[1].trim(),a:m[2].trim()}:{q:t,a:""}}
+let pm=null,sc=null,pend=null,pickOpen=false,mkOpen=false,mkAll=false,armMk=null;
+const selOf=()=>(S.qt&&S.qt[S.sub])||[];
+const inSel=n=>{const s=selOf();return !s.length||s.some(x=>x.toLowerCase()===String(n).toLowerCase())};
+function setSel(a){S.qt=S.qt||{};S.qt[S.sub]=a.slice(0,80);sc=null;touch()}
+function qTopics(){const seen=new Set(),out=[],add=n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(n)}};
+ if(!S.sub)order().forEach(i=>add(TP[i][0]));uploads(S.sub).forEach(u=>u.groups.forEach(g=>add(g.topic)));mkList(S.sub).forEach(m=>add(m.topic));return out}
+const qPool=()=>QB.map((_,k)=>k).filter(k=>inSel(TP[k][0]));
+function upPool(){const out=[];uploads(S.sub).filter(u=>u.kind==="exam").forEach(u=>u.groups.forEach(g=>{if(!inSel(g.topic))return;
+ g.items.forEach(it=>{const s=splitAns(it);out.push({id:hid(S.sub+"|"+g.topic.toLowerCase()+"|"+s.q),topic:g.topic,q:s.q,a:s.a})})}));
+ const seen=new Set();return out.filter(x=>!seen.has(x.id)&&seen.add(x.id))}
+const mkPool=()=>mkList(S.sub).filter(m=>!m.fixed&&inSel(m.topic)).map(m=>({id:m.id,topic:m.topic,q:m.q,a:m.a}));
+const poolFor=()=>pm==="mk"?mkPool():upPool();
+function commitNote(){if(pend&&pend.note.trim())setMk(pend.id,{note:pend.note.trim().slice(0,500)});pend=null}
+function nextSC(){commitNote();const pool=poolFor();if(!pool.length){sc=null;return}
+ const rest=pool.filter(x=>!sc||x.id!==sc.id),base=rest.length?rest:pool,bad=base.filter(x=>S.mk[x.id]&&!S.mk[x.id].del&&!S.mk[x.id].fixed);
+ sc={...(bad.length&&Math.random()<.5?rnd(bad):rnd(base)),rev:false,res:null}}
+newQ=function(){commitNote();const pool=qPool();if(!pool.length){qz=null;return}
+ const w=weak().filter(i=>pool.includes(i)&&(!qz||i!==qz.i)),rest=pool.filter(k=>!qz||k!==qz.i),base=rest.length?rest:pool,i=w.length&&Math.random()<.5?rnd(w):rnd(base);
+ qz={i,o:QB[i].slice(1).sort(()=>Math.random()-.5),p:null}};
+const askPrompt=(sub,topic,q,a,note)=>`Explain this exam question to me like I’m a Grade 12 student in Ethiopia preparing for the national exam (ESSLCE). Subject: ${SUBJ[sub][0]}. Topic: ${topic}.\n\n${q}\n${a?"\nThe answer in my notes: "+a+"\n":""}${note?"\nMy own note on why I got it wrong: "+note+"\n":""}\nSolve it step by step, tell me the correct answer, name the trap that can fool students, and give me one similar practice question.`;
+const noteBox=(why)=>`<div class="mut" style="margin-top:12px">📓 Saved to your mistakes. ${why}</div><textarea id="mknew" rows="2" ${TA} placeholder="e.g. I forgot the formula">${e(pend?pend.note:"")}</textarea>`;
+function mkBook(){const all=mkList(S.sub).sort((a,b)=>b.t-a.t),todo=all.filter(m=>!m.fixed),done=all.filter(m=>m.fixed);
+ const row=m=>`<div class="con"><div class="sp" style="min-width:0"><div class="row"><span class="tag Should" style="background:var(--acc);color:var(--accI)">${e(m.topic)}</span><span class="mut">${new Date(m.t).toLocaleDateString()}</span></div>
+  <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0">${e(m.q)}</div>${m.a?`<div class="mut">✅ Answer: ${e(m.a)}</div>`:""}
+  <textarea data-mkn="${m.id}" rows="2" ${TA} placeholder="Why did I get it wrong?">${e(m.note)}</textarea>
+  <div class="acts"><button class="btn alt" data-mkfix="${m.id}">${m.fixed?"↩️ Not fixed yet":"✅ Got it now"}</button><button class="btn alt" data-mkp="${m.id}">Copy as prompt</button><button class="btn alt" data-mkdel="${m.id}">${armMk===m.id?"Tap again":"Delete"}</button></div></div></div>`;
+ const shown=mkAll?todo:todo.slice(0,20);
+ return `<details class="card" id="mkbook" ${mkOpen?"open":""}><summary><b>📓 Mistake notebook</b> <span class="mut">${todo.length} to fix · ${done.length} fixed</span></summary>
+ ${all.length?"":'<div class="mut" style="margin-top:8px">Empty. Questions you miss are saved here by themselves, and you can write why you missed them.</div>'}
+ ${shown.map(row).join("")}${todo.length>20?`<button class="btn alt" data-mkmore="1" style="margin-top:8px">${mkAll?"Show fewer":"Show all "+todo.length}</button>`:""}
+ ${done.length?`<div style="margin-top:12px"><b>✅ Fixed</b></div>${(mkAll?done:done.slice(0,10)).map(row).join("")}`:""}</details>`}
+study=function(){
+ if(S.sub&&pm==="mcq")pm=null;if(!pm)pm=S.sub?"up":"mcq";
+ const names=qTopics(),sel=selOf(),nM=mkList(S.sub).filter(m=>!m.fixed).length;
+ let h=`<h1>🎯 Study</h1><div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>
+ <details class="card" id="qpick" ${pickOpen?"open":""}><summary><b>🎛️ Topics to practise</b> <span class="mut">${sel.length?sel.length+" picked":"All topics"}</span></summary>
+ <div class="mut" style="margin:8px 0">${sel.length?"Quiz, self-check, mistakes and the plan use only these.":"Nothing picked, so every topic is used. Tap topics to pick them."}</div>
+ <div class="chips" style="flex-wrap:wrap"><button class="chip ${sel.length?"":"on"}" data-qs="all">All topics</button>${S.sub?"":'<button class="chip" data-qs="must">⭐ Must only</button><button class="chip" data-qs="weak">🎯 My weak topics</button>'}</div>
+ <div class="chips" style="flex-wrap:wrap">${names.length?names.map((n,k)=>`<button class="chip ${sel.some(x=>x.toLowerCase()===n.toLowerCase())?"on":""}" data-qt="${k}">${e(n)}</button>`).join(""):'<span class="mut">Topics appear here after you add material.</span>'}</div></details>
+ <div class="card"><b>Practice</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${S.sub?"":`<button class="chip ${pm==="mcq"?"on":""}" data-pm="mcq">🧩 Multiple choice</button>`}<button class="chip ${pm==="up"?"on":""}" data-pm="up">🗂️ My exam questions</button><button class="chip ${pm==="mk"?"on":""}" data-pm="mk">📓 My mistakes ${nM}</button></div>`;
+ if(pm==="mcq"){const pool=qPool();if(pool.length&&(!qz||!pool.includes(qz.i)))newQ();
+  if(!pool.length)h+='<div class="mut" style="margin-top:8px">No built-in questions for the topics you picked. Try “My exam questions”.</div>';
+  else{const q=QB[qz.i],mine=qz.p!==null&&qz.mk&&pend&&pend.id===qz.mk;
+   h+=`<div class="mut" style="margin-top:8px">${e(TP[qz.i][0])} · ${pool.length} question${pool.length>1?"s":""} in your topics</div><div style="margin:8px 0">${q[0]}</div>${qz.o.map((x,k)=>`<button class="topic" data-qa="${k}">${qz.p!==null&&x===q[1]?"✅ ":qz.p===k?"❌ ":""}${x}</button>`).join("")}`+
+   (mine?noteBox("Why did you miss it? (optional)"):"")+`<button class="btn" data-nq="1" style="margin-top:10px">${mine&&pend.note.trim()?"Save note & next":"Next question"}</button>`}}
+ else{const pool=poolFor();
+  if(!pool.length&&!(sc&&sc.res))h+=pm==="mk"?`<div class="mut" style="margin-top:8px">${nM?"No mistakes in your picked topics.":"No mistakes to fix. Missed questions are saved here by themselves."}</div>`:`<div class="mut" style="margin-top:8px">No exam questions ${sel.length?"in your picked topics":"yet"}. Upload a past exam and its questions appear here.</div><button class="btn" data-add="1" style="margin-top:8px">➕ Add material</button>`;
+  else{if(!sc||(!sc.res&&!pool.some(x=>x.id===sc.id)))nextSC();
+   if(sc){const rec=S.mk[sc.id],note=(rec&&!rec.del&&rec.note)||"";
+    h+=`<div class="mut" style="margin-top:8px">${e(sc.topic)} · ${pool.length} question${pool.length>1?"s":""} in your topics</div>
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0">${e(sc.q)}</div>${note&&!sc.res?`<div class="mut">📝 Your note: ${e(note)}</div>`:""}
+    ${sc.rev&&sc.a?`<div style="margin:8px 0">✅ <b>Answer:</b> ${e(sc.a)}</div>`:""}
+    <div class="acts">${sc.a&&!sc.rev?'<button class="btn alt" data-scshow="1">👁️ Show answer</button>':""}<button class="btn alt" data-sccheck="1">🤖 Check with Claude</button></div>`;
+    if(!sc.res)h+='<div class="mut" style="margin-top:10px">Think of your answer first, then tell the app how it went.</div><div class="acts"><button class="btn" data-scok="1">✅ I knew it</button><button class="btn" data-scno="1" style="background:var(--must);color:#fff">❌ I missed it</button></div>';
+    else if(sc.res==="no")h+=noteBox("Why did you miss it? (optional)")+'<div class="acts"><button class="btn" data-scnext="1">Save &amp; next</button></div>';
+    else h+=`<div style="margin-top:12px">🎉 ${pm==="mk"?"Moved to Fixed.":"Nice!"}</div><div class="acts"><button class="btn" data-scnext="1">Next question</button></div>`}}}
+ h+="</div>"+mkBook();
+ if(!S.sub){const w=weak();h+=`<div class="card"><b>Weak topics</b><div class="mut">${w.length?"Tap one to revise it.":"None yet. Missed quiz topics show here."}</div>${w.map(i=>`<button class="topic" data-o="${i}">${EM[i]} ${TP[i][0]}</button>`).join("")}</div>`;
+  const o=order().filter(i=>inSel(TP[i][0])),per=Math.max(1,Math.ceil(o.length/weeks));
+  h+=`<div class="card"><b>Study plan</b><div class="mut">${sel.length?"Only your picked topics.":"All topics, ranked from past papers."}</div><div class="chips">${[2,4].map(n=>`<button class="chip ${weeks===n?"on":""}" data-wk="${n}">${n} weeks</button>`).join("")}</div>${o.length?"":'<div class="mut">No Physics topics picked.</div>'}`;
+  for(let n=0;n<weeks;n++){const part=o.slice(n*per,(n+1)*per);if(part.length)h+=`<div style="margin-top:10px"><b>Week ${n+1}</b></div>${part.map(i=>`<div>${cnt(i)===TP[i][4].length?"✅":EM[i]} ${TP[i][0]}</div>`).join("")}`}
+  h+="</div>"}
+ return h+'<div class="card"><b>📤 Add your own material</b><div class="mut" style="margin-bottom:8px">Exams, summaries, course outlines: text, PDF or photos.</div><button class="btn" data-add="1">➕ Add material</button></div>'};
+document.addEventListener("input",ev=>{if(ev.target.id==="mknew"&&pend)pend.note=ev.target.value});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.mkn)setMk(t.dataset.mkn,{note:t.value.trim().slice(0,500)})});
+document.addEventListener("toggle",ev=>{const t=ev.target;if(t.id==="qpick")pickOpen=t.open;if(t.id==="mkbook")mkOpen=t.open},true);
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-qt],[data-qs],[data-pm],[data-scshow],[data-sccheck],[data-scok],[data-scno],[data-scnext],[data-mkfix],[data-mkp],[data-mkdel],[data-mkmore],[data-qa]");if(!b)return;const d=b.dataset;
+ if(d.qa!==undefined){if(!qz||qz.p===null||qz.rec)return;qz.rec=true;if(qz.o[qz.p]!==QB[qz.i][1]){const id=addMk(0,TP[qz.i][0],QB[qz.i][0],QB[qz.i][1],"mcq");if(id){qz.mk=id;pend={id,note:""}}}render();return}
+ if(d.qt!==undefined){const n=qTopics()[+d.qt];if(n!==undefined){const s=selOf(),has=s.some(x=>x.toLowerCase()===n.toLowerCase());setSel(has?s.filter(x=>x.toLowerCase()!==n.toLowerCase()):[...s,n])}}
+ else if(d.qs){if(d.qs==="all")setSel([]);else if(d.qs==="must")setSel(TP.filter(t=>t[1]==="Must").map(t=>t[0]));else{const w=weak().map(i=>TP[i][0]);if(!w.length){toast("No weak topics yet. Take the quiz first.",2500);return}setSel(w)}}
+ else if(d.pm){commitNote();pm=d.pm;sc=null}
+ else if(d.scshow&&sc)sc.rev=true;
+ else if(d.sccheck&&sc){const rec=S.mk[sc.id];copy(askPrompt(S.sub,sc.topic,sc.q,sc.a,rec&&!rec.del?rec.note:""));return}
+ else if(d.scok&&sc&&!sc.res){sc.res="ok";if(pm==="mk")setMk(sc.id,{fixed:true});if(S.fun)toast(rnd(["🎉 Nice one!","💪 Great!","🧠 Big brain!"]))}
+ else if(d.scno&&sc&&!sc.res){sc.res="no";const id=addMk(S.sub,sc.topic,sc.q,sc.a,pm==="mk"&&S.mk[sc.id]?S.mk[sc.id].src:"up");pend=id?{id,note:(S.mk[id]&&S.mk[id].note)||""}:null}
+ else if(d.scnext!==undefined)nextSC();
+ else if(d.mkfix){const m=S.mk[d.mkfix];if(m&&!m.del)setMk(m.id,{fixed:!m.fixed})}
+ else if(d.mkp){const m=S.mk[d.mkp];if(m&&!m.del)copy(askPrompt(m.sub,m.topic,m.q,m.a,m.note));return}
+ else if(d.mkdel){if(armMk!==d.mkdel)armMk=d.mkdel;else{S.mk[d.mkdel]={id:d.mkdel,t:Date.now(),del:true};save();push();armMk=null;toast("Deleted")}}
+ else if(d.mkmore!==undefined)mkAll=!mkAll;
+ render()});
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
