@@ -106,6 +106,9 @@ body::after{background:radial-gradient(circle,var(--must),transparent 65%);top:a
 @media(min-width:640px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav button{padding:8px 1px;font-size:11px}nav button b{font-size:19px}
 .qlr{margin-top:8px;overflow-wrap:anywhere;line-height:1.45}.qlf{font-weight:700;background:var(--bg);border-radius:10px;padding:8px 10px}.qlp{margin-top:6px}.qlwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere}
+#r7s section{margin:10px 0;overflow-wrap:anywhere}#r7s .f{font-weight:600;margin:3px 0}
+@media print{@page{size:A4;margin:8mm}:root{padding:0!important}body{background:#fff!important;color:#000!important;padding:0!important}body::before,body::after{display:none!important}body>:not(#app),.noprint{display:none!important}.wrap{max-width:none;padding:0}h1{font-size:13pt!important;margin:0 0 4px!important;color:#000!important}#r7s{columns:2;column-gap:6mm;font-size:8pt;line-height:1.25}#r7s section{break-inside:avoid;margin:0 0 6px}}
+.xf{display:grid;gap:8px;margin-top:8px}.xf input,.xf select,textarea[data-xf]{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}textarea[data-xf]{margin-top:8px}
 </style></head><body>
 <div class="wrap" id="app"></div><div id="toast"></div>
 <nav id="nav"></nav>
@@ -155,7 +158,7 @@ const QB=[
 ["For a horizontally launched ball (no air), horizontal acceleration is","Zero","9.8 m/s²","Increasing"],
 ["Strain is","Change in size ÷ original size","Force ÷ area","Stress × area"]];
 let qz=null,weeks=2;
-const weak=()=>order().filter(i=>S.q&&S.q[i]&&S.q[i][0]);
+const weak=()=>order().filter(i=>(S.q&&S.q[i]&&S.q[i][0])||r6Weak(i));
 function newQ(){const w=weak().filter(i=>!qz||i!==qz.i);let i=w.length&&Math.random()<.5?rnd(w):rnd(QB.map((_,k)=>k).filter(k=>!qz||k!==qz.i));qz={i,o:QB[i].slice(1).sort(()=>Math.random()-.5),p:null}}
 function study(){if(S.sub)return '<h1>🎯 Study</h1><div class="card">No quiz for this subject yet.</div><button class="btn" data-add="1">➕ Add material</button>';if(!qz)newQ();const q=QB[qz.i],w=weak(),o=order(),per=Math.ceil(o.length/weeks);
  let h=`<h1>🎯 Study</h1><div class="card"><b>Quiz me</b><div style="margin:8px 0">${q[0]}</div>${qz.o.map((x,k)=>`<button class="topic" data-qa="${k}">${qz.p!==null&&x===q[1]?"✅ ":qz.p===k?"❌ ":""}${x}</button>`).join("")}<button class="btn" data-nq="1">Next question</button></div>
@@ -211,7 +214,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   if(!T.length){h+=uploads(S.sub).length?'':'<div class="card"><b>🚧 Nothing here yet</b><div class="mut">Add your exams, notes or course outline and they will be grouped by topic.</div></div>';h+=library(S.sub)}
   else{
    const go=(i,l)=>`<button class="topic" data-o="${i}"><span class="mut">${l}</span><br><b>${em(i)} ${e(T[i][0])}</b></button>`,l=!S.sub&&S.last&&TP[S.last[0]]?S.last[0]|0:-1;
-   h+=`<button class="btn" data-ql="enter" style="width:100%;margin:0 0 10px">⚡ Quick Learn: 1-minute cards</button><div class="duo">${l>=0?go(l,"▶️ Continue"):""}${n>=0&&n!==l?go(n,"⭐ Up next"):""}</div>
+   h+=`<button class="btn" data-td="start" style="width:100%;margin:0 0 10px">▶️ Today in 5 minutes</button><div class="duo" style="margin-bottom:10px"><button class="btn alt" data-ql="enter">⚡ Quick Learn</button><button class="btn alt" data-dr="enter">🧮 Calc drills</button></div><div class="duo" style="margin-bottom:10px"><button class="btn alt" data-r7="r7s">📄 Cheat sheet</button><button class="btn alt" data-r7="r7t">🎒 Exam-day tips</button></div><div class="duo">${l>=0?go(l,"▶️ Continue"):""}${n>=0&&n!==l?go(n,"⭐ Up next"):""}</div>
    ${addBtn}<h2 class="sec">Topics</h2><input type="text" id="sq" placeholder="🔍 Search topics or concepts" value="${e(sq)}">
    <div class="seg">${["All","Must","Should","Skip-if-short"].map(x=>`<button class="chip ${tier===x?"on":""}" data-t="${x}">${x==="Skip-if-short"?"Skip":x} ${x==="All"?T.length:T.filter(t=>t[1]===x).length}</button>`).join("")}</div><div class="list">`;
    let found=0;
@@ -241,6 +244,8 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
  }else if(view==="progress"){h+=progView();
  }else if(view==="mock"){h+=mockView();
  }else if(view==="cards"){h+=cardsView();
+ }else if(view==="today"){h+=todayView();
+ }else if(view==="drill"){h+=drillView();
  }else if(view==="ql"){h+=qlView();
  }else if(view==="study"){h+=study();
  }else if(view==="add"){h+=addView();
@@ -254,7 +259,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   <div class="card mut">Rankings lean on the 2017 official paper, then the 2018 mock, with 2016 (partial) and 2004–2008 as support. Past papers show what is likely, not guaranteed.</div>`;
  }
  a.innerHTML=h;
- $("nav").innerHTML=[["topics","📚","Topics"],["plan","📅","Plan"],["study","🎯","Study"],["progress","📈","Progress"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="topics"&&view==="ql")||(x[0]==="notes"&&view==="note")||(x[0]==="progress"&&(view==="mock"||view==="cards"))?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
+ $("nav").innerHTML=[["topics","📚","Topics"],["plan","📅","Plan"],["study","🎯","Study"],["progress","📈","Progress"],["exams","🗂️","Exams"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="topics"&&(view==="ql"||view==="today"||view==="drill"))||(x[0]==="notes"&&view==="note")||(x[0]==="progress"&&(view==="mock"||view==="cards"))?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-v],[data-sub],[data-fun],[data-jk],[data-mm],[data-t],[data-o],[data-th],[data-pc],[data-cc],[data-cp],[data-tp],[data-qa],[data-nq],[data-wk],#back,#rs");if(!b)return;const d=b.dataset;
  if(d.qa!==undefined){if(qz.p!==null)return;qz.p=+d.qa;S.q=S.q||{};S.q[qz.i]=[qz.o[qz.p]===QB[qz.i][1]?0:1,Date.now()];save();push()}else if(d.nq)newQ();else if(d.wk){weeks=S.weeks=+d.wk;touch()}else if(d.v){view=d.v;cur=null}else if(d.sub!==undefined){S.sub=+d.sub;cur=null;sq="";touch()}else if(d.fun!==undefined){S.fun=d.fun==="1";touch()}else if(d.jk!==undefined){joke();return}else if(d.mm!==undefined){mi=(mi+1)%MM.length}else if(d.t)tier=d.t;else if(d.o!==undefined){view="topics";cur=+d.o;if(!S.sub){S.last=[cur,Date.now()];save();push()}scrollTo(0,0);if(S.fun&&Math.random()<.5)setTimeout(()=>toast(rnd(JK),4200),700)}else if(b.id==="back")cur=null;
  else if(d.th){S.theme=d.th;touch()}
@@ -292,10 +297,10 @@ async function cloud(){if(!window.claude||!claude.use)return;
  ref.onSnapshot(sn=>{if(sn.metadata.fromCache)return;const d=sn.exists?sn.data():null,ch=merge(d),first=!ready;ready=true;if(d&&d.setup){S.setup=1;save();closeWelcome()}
   const m=(d&&d.m)||{};if(first&&((S.setup&&!(d&&d.setup))||Object.keys(S.m).some(k=>m[k]!==S.m[k])||JSON.stringify((d&&d.q)||{})!==JSON.stringify(S.q||{})||(S.last&&(!d||!d.last||d.last[1]<S.last[1]))||(S.st||0)>((d&&d.set&&d.set.t)||0)||(S.sk&&(!d||!d.sk||d.sk[1]<S.sk[1]))))push();else say("☁️ Synced to your Claude account.");
   if(ch&&!(document.activeElement&&document.activeElement.type==="text"))render()},()=>say("⚠️ Cloud unavailable. Saved on this device."))}
-document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),pl:S.pl||{},r4:r4Out(),nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del)});
+document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),pl:S.pl||{},r4:r4Out(),ql:S.ql||{},r6:S.r6||{},nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del),xm:Object.values(S.xm).filter(x=>!x.del)});
  if(dl){try{await dl.save({filename:"physics_backup.json",data})}catch(x){toast("Backup not saved")}}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="physics_backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast("Backup downloaded ✓")}});
 document.addEventListener("change",async ev=>{if((ev.target.id!=="im"&&ev.target.id!=="wim")||!ev.target.files[0])return;
- try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}if(d.pl&&typeof d.pl==="object")d.pl=freshPl(d.pl);if(d.r4&&typeof d.r4==="object")d.r4=freshR4(d.r4);merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
+ try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}if(d.pl&&typeof d.pl==="object")d.pl=freshPl(d.pl);if(d.r4&&typeof d.r4==="object")d.r4=freshR4(d.r4);merge(d);r6Import(d);if(Array.isArray(d.xm))xMerge(d.xm.map(x=>({...x,t:Date.now(),del:false})));if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
 const still=()=>!S.fun||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function burst(x,y,n){if(still())return;for(let i=0;i<n;i++){const z=document.createElement("span"),a=Math.PI*2*i/n,r=30+Math.random()*40;z.className="zap";z.textContent="✦";z.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;document.body.appendChild(z);setTimeout(()=>z.remove(),650)}}
 for(let i=0;i<14;i++){const z=document.createElement("span");z.className="star";z.textContent="✦";z.style.cssText=`left:${Math.random()*96}vw;top:${Math.random()*92}vh;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*3}s`;document.body.appendChild(z)}
@@ -489,8 +494,12 @@ async function gpull(){let ch=false;const s=await gread("state.json");
  G.nt=G.nt||{};const nd=await gapi("GET","/contents/nt");
  if(Array.isArray(nd))for(const f of nd){const m=/^(k[a-z0-9]{1,8})\.json$/.exec(f.name);if(!m)continue;const id=m[1];if((G.nt[id]||{}).sha===f.sha)continue;
   const j=await gread("nt/"+f.name);if(!j||!j.data)continue;if(mergeNt([j.data]))ch=true;G.nt[id]={sha:f.sha,t:Number(j.data.t)||0}}
+ G.xm=G.xm||{};const xd=await gapi("GET","/contents/ex");
+ if(Array.isArray(xd))for(const f of xd){const id=f.name.replace(/\.json$/,"");if((G.xm[id]||{}).sha===f.sha)continue;
+  const j=await gread("ex/"+f.name);if(!j||!j.data)continue;if(xMerge([j.data]))ch=true;G.xm[id]={sha:f.sha,t:Number(j.data.t)||0}}
  gsave();return ch}
 async function gpushAll(){
+ G.xm=G.xm||{};for(const x of Object.values(S.xm)){const r=G.xm[x.id];if(r&&r.t>=x.t)continue;const res=await gput("ex/"+x.id+".json",x,r&&r.sha);G.xm[x.id]={sha:res.content.sha,t:x.t};gsave()}
  for(const u of Object.values(S.up)){const r=G.up[u.id];if(r&&r.t>=u.t)continue;const res=await gput("up/"+u.id+".json",u,r&&r.sha);G.up[u.id]={sha:res.content.sha,t:u.t};gsave()}
  G.nt=G.nt||{};for(const n of Object.values(S.nt||{})){const r=G.nt[n.id];if(r&&r.t>=n.t)continue;const res=await gput("nt/"+n.id+".json",n,r&&r.sha);G.nt[n.id]={sha:res.content.sha,t:n.t};gsave()}
  const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,mk:S.mk||{},pl:S.pl||{},r4:r4Out(),setup:!!S.setup},str=JSON.stringify(body);
@@ -771,7 +780,7 @@ function rvCard(){const due=rvDue();let h=`<div class="card"><b>🔁 Spaced revi
  h+=due.length?`<div style="margin:8px 0"><b>${due.length}</b> due today${due.length>10?" (10 at a time)":""}.</div><div class="acts"><button class="btn" data-p3="rvstart">▶️ Start review (${Math.min(10,due.length)})</button></div>`:`<div class="mut" style="margin:8px 0">Nothing due. ${rvItems().length?"Your next review is coming soon.":"Tick concepts as you learn them and they come back here at the right time."}</div>`;
  return h+`<div class="mut" style="margin-top:8px">Things you learned come back after 1, 3, 7, 14 and 30 days. Forgotten ones restart. Close to the exam the gaps get shorter so everything is reviewed in time.</div></div>`}
 function planView(){const t0=todayN(),x=exN(),lp=learnPlan(),due=rvDue(),sb=SUBJ[S.sub],days=x===null?null:x-t0;
- let h=`<h1>📅 Plan</h1><div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>`;
+ let h=`<h1>📅 Plan</h1>${S.sub?"":'<button class="btn" data-td="start" style="width:100%;margin:6px 0">▶️ Today in 5 minutes</button>'}<div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>`;
  const tile=(n,l)=>`<div class="card" style="margin:0;text-align:center;padding:10px 4px"><div style="font-size:26px;font-weight:800">${n}</div><div class="mut">${l}</div></div>`;
  h+=`<div class="duo" style="margin:6px 0">${tile(days===null?"–":Math.max(0,days),"days to exam")}${tile(dayStreak()+" 🔥","day streak")}${tile(due.length,"reviews due")}</div>`;
  const val=(S.pl.ex[S.sub]||[""])[0],others=Object.keys(S.pl.ex).filter(k=>+k!==S.sub&&SUBJ[k]&&S.pl.ex[k][0]&&validIso(S.pl.ex[k][0])).map(k=>{const n=isoN(S.pl.ex[k][0])-t0;return `<div class="mut">${SUBJ[k][1]} ${SUBJ[k][0]}: ${n<0?"date passed":n+" day"+(n===1?"":"s")}</div>`}).join("");
@@ -903,7 +912,7 @@ function tmrDone(full){if(!S.tmr)return;const t=S.tmr,el=Math.min(t.len,Math.rou
 function readiness(){const acc={},ms=Object.values(S.r4.mock).sort((a,b)=>b.t-a.t).slice(0,3);
  ms.forEach(m=>{for(const k in m.tp){acc[k]=acc[k]||[0,0];acc[k][0]+=m.tp[k][0];acc[k][1]+=m.tp[k][1]}});
  for(const k in (S.q||{})){const v=S.q[k];if(TP[k]&&Array.isArray(v)){acc[k]=acc[k]||[0,0];acc[k][1]++;if(!v[0])acc[k][0]++}}
- const due=new Set(rvDue().map(x=>x.id));
+ r6Acc(acc);const due=new Set(rvDue().map(x=>x.id));
  return TP.map((t,i)=>{const L=t[4].length,a=acc[i]&&acc[i][1]?acc[i][0]/acc[i][1]:null;let ticked=0,over=0;t[4].forEach((c,j)=>{const k=key(i,j);if(S.m[k]>0){ticked++;if(due.has(k))over++}});
   let s=.4*cnt(i)/L,w=.4;if(a!==null){s+=.45*a;w+=.45}if(ticked){s+=.15*(1-over/ticked);w+=.15}
   return {i,name:t[0],tier:t[1],pct:Math.round(100*s/w),done:cnt(i),L,acc:a,n:acc[i]?acc[i][1]:0}})}
@@ -1154,6 +1163,202 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ql]");if
 (function(){const _r=render;render=function(){if(view!=="ql"&&qlSpk)qlStop();_r();
  if(view==="study"&&!S.sub&&typeof qz!=="undefined"&&qz&&qz.p!==null&&QB[qz.i]&&!document.getElementById("whyq")){const bs=document.querySelectorAll("[data-qa]");
   if(bs.length){const w=whyLine(QB[qz.i][0]);if(w){bs[bs.length-1].insertAdjacentHTML("afterend",w.replace('class="qlwhy"','id="whyq" class="qlwhy"'))}}}}})();
+
+// ---- Round 6: Today in 5 minutes, calculation drills, sure/guess tag ----
+S.r6=S.r6&&typeof S.r6==="object"?S.r6:{};S.r6.tp=S.r6.tp&&typeof S.r6.tp==="object"?S.r6.tp:{};S.r6.dr=S.r6.dr&&typeof S.r6.dr==="object"?S.r6.dr:{};
+// Result codes per topic (last 8): 2 = right and sure, 1 = right but guessed, 0 = wrong
+function r6Rec(t,ok,guess,did){const c=ok?(guess?1:2):0,a=S.r6.tp[t]=S.r6.tp[t]||[];a.push(c);if(a.length>8)a.shift();
+ if(did){const d=S.r6.dr[did]=S.r6.dr[did]||[0,0];d[1]++;if(ok)d[0]++}actPlus();save()}
+const r6Score=i=>{const a=(S.r6.tp[i]||[]).slice(-6);return a.length?a.reduce((x,y)=>x+y,0)/(2*a.length):null};
+const r6Weak=i=>{const s=r6Score(i);return s!==null&&s<.7};
+function r6Acc(acc){for(const k in S.r6.tp){const a=S.r6.tp[k];if(TP[k]&&Array.isArray(a)&&a.length){acc[k]=acc[k]||[0,0];acc[k][0]+=a.reduce((x,y)=>x+y,0)/2;acc[k][1]+=a.length}}}
+function r6Import(d){try{if(d.ql&&typeof d.ql==="object")for(const k in d.ql)if(/^\d{1,2}$/.test(k)&&+k<TP.length&&typeof d.ql[k]==="number")S.ql[k]=Math.max(S.ql[k]||0,d.ql[k]);
+ const r=d.r6;if(r&&typeof r==="object"){if(r.tp&&typeof r.tp==="object")for(const k in r.tp){const a=r.tp[k];if(/^\d{1,2}$/.test(k)&&+k<TP.length&&Array.isArray(a)&&a.length>((S.r6.tp[k]||[]).length)&&a.every(x=>x===0||x===1||x===2))S.r6.tp[k]=a.slice(-8)}
+  if(r.dr&&typeof r.dr==="object")for(const k in r.dr){const a=r.dr[k];if(/^[a-z]{2,5}\d{1,2}$/.test(k)&&Array.isArray(a)&&Number.isInteger(a[0])&&Number.isInteger(a[1])&&a[0]>=0&&a[1]>=a[0]&&a[1]<=9999&&a[1]>((S.r6.dr[k]||[0,0])[1]))S.r6.dr[k]=[a[0],a[1]]}}save()}catch(x){}}
+// ---------- calculation drills (new numbers every time) ----------
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const nf=x=>{x=+(+x).toFixed(3);const p=String(x).split(".");return p[0].replace(/\B(?=(\d{3})+(?!\d))/g," ")+(p[1]?"."+p[1]:"")};
+function mkD(t,id,q,ans,unit,ds,w){const a=nf(ans),seen=new Set([a]),opts=[];
+ [...ds,ans*2,ans/2,ans+10,ans*10,ans+1].forEach(x=>{if(opts.length>=3)return;if(!isFinite(x)||x<=0)return;const s=nf(x);if(seen.has(s)||s==="0")return;seen.add(s);opts.push(s)});
+ const c=a+(unit?" "+unit:"");return {t,id,q,c,o:[c,...opts.map(s=>s+(unit?" "+unit:""))].sort(()=>Math.random()-.5),why:w,src:"dr"}}
+const DR=[
+{id:"kin1",t:6,n:"Distance with acceleration",g(){const u=pk([2,3,4,5]),a=pk([2,3,4]),t=pk([3,4,5,6]),s=u*t+a*t*t/2;return mkD(6,"kin1",`A car moves at ${u} m/s and speeds up at ${a} m/s² for ${t} s. How far does it travel?`,s,"m",[u*t+a*t*t,a*t*t/2,(u+a*t)*t],`s = ut + ½at² = ${u}×${t} + ½×${a}×${t}² = ${nf(s)} m`)}},
+{id:"kin2",t:6,n:"Final speed without time",g(){const [u,a,s,v]=pk([[0,2,16,8],[0,2,25,10],[0,4,18,12],[0,3,24,12],[6,2,16,10],[8,3,6,10],[6,4,8,10],[4,3,8,8],[10,5,30,20]]);return mkD(6,"kin2",`A cart starts at ${u} m/s and accelerates at ${a} m/s² over ${s} m. What is its final speed?`,v,"m/s",[a*s,u*u+2*a*s,Math.sqrt(a*s)],`v² = u² + 2as = ${u}² + 2×${a}×${s} = ${v*v}, so v = ${v} m/s`)}},
+{id:"en1",t:7,n:"Kinetic energy",g(){const m=pk([2,4,6,8]),v=pk([3,4,5,10]),k=.5*m*v*v;return mkD(7,"en1",`A ${m} kg ball moves at ${v} m/s. What is its kinetic energy?`,k,"J",[m*v*v,.5*m*v,m*v],`KE = ½mv² = ½ × ${m} × ${v}² = ${nf(k)} J`)}},
+{id:"en2",t:7,n:"Potential energy",g(){const m=pk([2,5,10,20]),h=pk([3,4,6,10]),p=m*10*h;return mkD(7,"en2",`A ${m} kg object is lifted ${h} m (g = 10 m/s²). What is its gain in potential energy?`,p,"J",[m*h,5*m*h,m*10],`PE = mgh = ${m} × 10 × ${h} = ${nf(p)} J`)}},
+{id:"en3",t:7,n:"Power and time",g(){let m=1000,h=20,P=10000,t=20;for(let k=0;k<40;k++){const a=pk([500,1000,2000]),b=pk([10,20]),c=pk([5000,10000,20000,40000]),x=a*10*b/c;if(Number.isInteger(x)){m=a;h=b;P=c;t=x;break}}const W=m*10*h;return mkD(7,"en3",`A crane lifts a ${m} kg load ${h} m using a ${P/1000} kW motor (g = 10 m/s²). How long does it take?`,t,"s",[t*2,t/2,t+10],`W = mgh = ${m} × 10 × ${h} = ${nf(W)} J, then t = W / P = ${nf(W)} / ${nf(P)} = ${t} s`)}},
+{id:"dyn1",t:9,n:"Friction force",g(){const mu=pk([.2,.3,.5]),m=pk([5,10,20]),f=mu*m*10;return mkD(9,"dyn1",`A ${m} kg block slides on a flat surface with μ = ${mu} (g = 10 m/s²). What is the friction force?`,f,"N",[mu*m,m*10,f*10],`f = μN = μmg = ${mu} × ${m} × 10 = ${nf(f)} N`)}},
+{id:"dyn2",t:9,n:"Net force and acceleration",g(){const a=pk([1,2,3,4]),m=pk([2,3,5]),F2=pk([4,6,10]),F1=F2+m*a;return mkD(9,"dyn2",`A ${m} kg block on a smooth surface is pulled with ${F1} N one way and ${F2} N the other way. What is its acceleration?`,a,"m/s²",[F1/m,(F1+F2)/m,F1-F2],`Net force = ${F1} − ${F2} = ${F1-F2} N, a = F / m = ${F1-F2} / ${m} = ${a} m/s²`)}},
+{id:"ht1",t:1,n:"Heat to warm water",g(){const m=pk([1,2,3,5]),d=pk([5,10,20]),Q=m*4200*d;return mkD(1,"ht1",`How much heat warms ${m} kg of water by ${d} °C? (c = 4200 J/kg·°C)`,Q,"J",[m*4200,Q/1000,m*d*42],`Q = mcΔT = ${m} × 4200 × ${d} = ${nf(Q)} J`)}},
+{id:"ht2",t:1,n:"Thermal expansion",g(){const L=pk([1,2,5]),d=pk([20,50,100]),x=.012*L*d;return mkD(1,"ht2",`A ${L} m steel rod (α = 1.2×10⁻⁵ per °C) is heated by ${d} °C. By how many mm does it expand?`,x,"mm",[x*10,x/10,x/2],`ΔL = αL₀ΔT = 1.2×10⁻⁵ × ${L} × ${d} = ${nf(x/1000)} m = ${nf(x)} mm`)}},
+{id:"fl1",t:3,n:"Gauge pressure at depth",g(){const h=pk([2,5,10,20,30]),p=10*h;return mkD(3,"fl1",`What is the gauge pressure ${h} m deep in water? (ρ = 1000 kg/m³, g = 10 m/s²)`,p,"kPa",[p+100,h,100*h],`P = ρgh = 1000 × 10 × ${h} = ${nf(p*1000)} Pa = ${p} kPa. Gauge pressure does not include the atmosphere.`)}},
+{id:"fl2",t:3,n:"Flow rate",g(){const A=pk([.01,.02,.05]),v=pk([2,3,4,5]),Q=A*v;return mkD(3,"fl2",`Water flows at ${v} m/s through a pipe of cross-section ${A} m². What is the flow rate?`,Q,"m³/s",[v/A,A+v,A/v],`Flow rate = A × v = ${A} × ${v} = ${nf(Q)} m³/s`)}},
+{id:"fl3",t:3,n:"Hydraulic lift",g(){const r=pk([4,5,10,20]),F=pk([50,100,200]);return mkD(3,"fl3",`In a hydraulic lift the small piston has area 0.01 m² and the large piston ${nf(.01*r)} m². A ${F} N force acts on the small piston. What force acts on the large piston?`,F*r,"N",[F/r,F*r*r,F+r],`F₂ = F₁ × A₂ / A₁ = ${F} × ${nf(.01*r)} / 0.01 = ${nf(F*r)} N`)}},
+{id:"el1",t:8,n:"Ohm’s law",g(){const [V,R]=pk([[12,2],[12,3],[12,4],[12,6],[24,3],[24,4],[24,8],[24,12],[220,10],[220,20],[220,44]]);return mkD(8,"el1",`A ${V} V supply is connected across a ${R} Ω resistor. What current flows?`,V/R,"A",[V*R,R/V,V+R],`I = V / R = ${V} / ${R} = ${nf(V/R)} A`)}},
+{id:"el2",t:8,n:"Resistors in parallel",g(){const [a,b]=pk([[6,6],[3,6],[4,12],[6,12],[10,15],[12,12],[20,30]]),R=a*b/(a+b);return mkD(8,"el2",`Two resistors, ${a} Ω and ${b} Ω, are connected in parallel. What is the total resistance?`,R,"Ω",[a+b,(a+b)/2,a*b],`R = (${a} × ${b}) / (${a} + ${b}) = ${nf(a*b)} / ${a+b} = ${nf(R)} Ω`)}},
+{id:"el3",t:8,n:"Electric power",g(){const I=pk([2,3,5]),R=pk([4,10,20]),P=I*I*R;return mkD(8,"el3",`A ${R} Ω heater carries ${I} A. What is its power?`,P,"W",[I*R,2*I*R,I*R*R],`P = I²R = ${I}² × ${R} = ${nf(P)} W`)}},
+{id:"vc1",t:10,n:"Resultant at right angles",g(){const [a,b,c]=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);return mkD(10,"vc1",`Two forces, ${a} N and ${b} N, act at right angles. What is the resultant?`,c,"N",[a+b,Math.abs(b-a),(a+b)/2],`R = √(${a}² + ${b}²) = √${a*a+b*b} = ${c} N`)}},
+{id:"wv1",t:5,n:"Wave speed",g(){const f=pk([50,100,250,500]),l=pk([.5,2,4]),v=f*l;return mkD(5,"wv1",`A wave has frequency ${f} Hz and wavelength ${l} m. What is its speed?`,v,"m/s",[f/l,f+l,l/f],`v = fλ = ${f} × ${l} = ${nf(v)} m/s`)}},
+{id:"mo1",t:11,n:"Force on a bouncing ball",g(){const m=pk([.5,2,4]),v=pk([5,10]),t=pk([.1,.2,.5]),F=2*m*v/t;return mkD(11,"mo1",`A ${m} kg ball hits a wall at ${v} m/s and bounces back at the same speed. The contact lasts ${t} s. What is the average force?`,F,"N",[m*v/t,m*v*t,2*m*v],`Δp = m(v + v) = 2 × ${m} × ${v} = ${nf(2*m*v)} (it reverses). F = Δp / Δt = ${nf(2*m*v)} / ${t} = ${nf(F)} N`)}},
+{id:"ro1",t:2,n:"Torque",g(){const I=pk([2,4,5]),al=pk([3,5,10]);return mkD(2,"ro1",`A wheel with moment of inertia ${I} kg·m² has angular acceleration ${al} rad/s². What torque acts on it?`,I*al,"N·m",[I/al,I+al,I*al*al],`τ = Iα = ${I} × ${al} = ${I*al} N·m`)}},
+{id:"ro2",t:2,n:"Centripetal force",g(){const [m,v,r,F]=pk([[2,4,8,4],[5,10,25,20],[1000,10,50,2000],[4,6,12,12],[2,10,5,40],[3,6,9,12]]);return mkD(2,"ro2",`A ${m} kg object moves at ${v} m/s on a circle of radius ${r} m. What centripetal force is needed?`,F,"N",[m*v/r,m*v*v*r,m*v*v/(2*r)],`F = mv² / r = ${m} × ${v}² / ${r} = ${nf(F)} N`)}},
+{id:"ro3",t:2,n:"Centre of mass",g(){const [m1,x1,m2,x2]=pk([[2,0,4,6],[1,0,3,8],[3,2,1,10],[2,1,2,9]]),x=(m1*x1+m2*x2)/(m1+m2);return mkD(2,"ro3",`A ${m1} kg mass is at x = ${x1} m and a ${m2} kg mass at x = ${x2} m. Where is the centre of mass?`,x,"m",[(x1+x2)/2,m1*x1+m2*x2,(m1*x1+m2*x2)/2],`x = (${m1}×${x1} + ${m2}×${x2}) / (${m1} + ${m2}) = ${m1*x1+m2*x2} / ${m1+m2} = ${nf(x)} m`)}},
+{id:"op1",t:12,n:"Refractive index",g(){const [th,n]=pk([[30,2],[60,1.15]]),r=th*Math.PI/180;return mkD(12,"op1",`The critical angle of a glass is ${th}° (glass to air). What is its refractive index (2 decimals)?`,n,"",[Math.sin(r),1/Math.cos(r),1/Math.tan(r)],`n = 1 / sin θc = 1 / sin ${th}° = ${n}`)}},
+{id:"cp1",t:4,n:"Charge on a capacitor",g(){const C=pk([2,5,10,20]),V=pk([10,12,20,50]);return mkD(4,"cp1",`A ${C} µF capacitor is charged to ${V} V. How much charge does it store?`,C*V,"µC",[C/V,C+V,C*V*V],`Q = CV = ${C} µF × ${V} V = ${C*V} µC`)}},
+{id:"sm1",t:16,n:"Efficiency",g(){const W=pk([200,500,800,1000]),eff=pk([50,60,75,80,90]),out=W*eff/100;return mkD(16,"sm1",`A machine takes in ${W} J of work and gives out ${out} J. What is its efficiency?`,eff,"%",[100-eff,Math.round(W/out*100),out/10],`Efficiency = out / in × 100% = ${out} / ${W} × 100% = ${eff}%`)}},
+{id:"sm2",t:16,n:"Lever advantage",g(){const [ea,la]=pk([[1.5,.5],[2,.5],[3,.5],[2,1],[1.8,.6]]),ma=ea/la;return mkD(16,"sm2",`A lever has an effort arm of ${ea} m and a load arm of ${la} m. What is its mechanical advantage?`,ma,"",[la/ea,ea-la,ea+la],`MA = effort arm / load arm = ${ea} / ${la} = ${nf(ma)}`)}},
+{id:"mg1",t:0,n:"Transformer",g(){const Vp=pk([10,20,110,220]),Np=pk([100,200]),Ns=pk([50,200,400,1000]),Vs=Vp*Ns/Np;return mkD(0,"mg1",`A transformer has ${Np} primary turns and ${Ns} secondary turns. With ${Vp} V on the primary, what is the secondary voltage?`,Vs,"V",[Vp*Np/Ns,Vp+Ns/Np,Vp*Ns],`Vs = Vp × Ns / Np = ${Vp} × ${Ns} / ${Np} = ${nf(Vs)} V`)}},
+{id:"mg2",t:0,n:"Force on a current wire",g(){const B=pk([.2,.5,2]),I=pk([2,5,10]),L=pk([.5,1,2]),F=B*I*L;return mkD(0,"mg2",`A ${L} m wire carries ${I} A at right angles to a ${B} T field. What force acts on it?`,F,"N",[B*I,B*I/L,B+I+L],`F = BIL = ${B} × ${I} × ${L} = ${nf(F)} N`)}}];
+const drTopics=()=>[...new Set(DR.map(d=>d.t))].sort((a,b)=>order().indexOf(a)-order().indexOf(b));
+// ---------- shared question card with Sure / Guess ----------
+const mcqItem=pi=>{const p=POOL[pi];return {t:p.t,id:null,q:p.q,o:p.o.slice().sort(()=>Math.random()-.5),c:p.c,why:whyOf(p.q),src:"mcq",sel:null,conf:null}};
+const drItem=(tid,t)=>{const l=DR.filter(d=>d.t===t&&(!tid||d.id===tid)),d=pk(l.length?l:DR);const it=d.g();it.sel=null;it.conf=null;return it};
+function qcardHtml(cq){const done=cq.conf!==null;
+ let h=`<div class="mut">${EM[cq.t]} ${e(TP[cq.t][0])}${cq.src==="dr"?" · 🧮 calculation":""}</div><div style="margin:8px 0;font-size:17px;overflow-wrap:anywhere">${e(cq.q)}</div>`;
+ cq.o.forEach((x,k)=>{const mark=done?(x===cq.c?"✅ ":cq.sel===k?"❌ ":""):(cq.sel===k?"✔️ ":"");h+=`<button class="topic" data-r6="pick|${k}" style="${!done&&cq.sel===k?"border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset":""}">${mark}${e(x)}</button>`});
+ if(!done&&cq.sel!==null)h+=`<div class="mut" style="margin-top:10px">How sure are you?</div><div class="acts"><button class="btn" data-r6="conf|s">💪 Sure</button><button class="btn alt" data-r6="conf|g">🤔 Guess</button></div>`;
+ if(done){const ok=cq.o[cq.sel]===cq.c,g=cq.conf==="g";h+=`<div style="margin-top:10px"><b>${ok?(g?"✅ Correct, but you guessed. This topic stays on your practise list.":"🎉 Correct!"):(g?"❌ Not quite. Good that you marked it as a guess.":"❌ Not quite. You were sure, so this one is worth fixing.")}</b></div>${cq.why?`<div class="qlwhy">💡 <b>Why:</b> ${e(cq.why)}</div>`:""}`}
+ return h}
+function r6Resolve(cq){const ok=cq.o[cq.sel]===cq.c;cq.ok=ok;r6Rec(cq.t,ok,cq.conf==="g",cq.id);if(!ok&&cq.src==="mcq")addMk(0,TP[cq.t][0],cq.q,cq.c,"mcq")}
+// ---------- Today in 5 minutes ----------
+let td=null;
+function tdQs(n){const w=i=>{const t=TP[i][1];let x=t==="Must"?3:t==="Should"?2:.5;const s=r6Score(i);if(s!==null)x*=1+3*(1-s);if(S.q&&S.q[i]&&S.q[i][0])x*=2;if(!inSel(TP[i][0]))x*=.2;return x};
+ const draw=pool=>{const tot=pool.reduce((a,i)=>a+w(i),0);let r=Math.random()*tot;for(const i of pool){r-=w(i);if(r<=0)return i}return pool[pool.length-1]};
+ const all=TP.map((_,i)=>i),dT=draw(drTopics());let rest=all.filter(i=>i!==dT);const steps=[];
+ for(let k=0;k<n-1;k++){const i=draw(rest);rest=rest.filter(x=>x!==i);const ids=POOL.map((_,j)=>j).filter(j=>POOL[j].t===i);steps.push({k:"q",pi:pk(ids)})}
+ steps.push({k:"dr",t:dT});return steps}
+function tdBuild(){const lp=learnPlan(),steps=[];rvDue().slice(0,3).forEach(x=>steps.push({k:"rv",id:x.id}));
+ let nw=null;if(lp.phase==="learn"&&!lp.restToday)nw=lp.list.find(a=>!(S.m[a.k]>0));
+ if(nw)steps.push({k:"new",i:nw.i,j:nw.j,key:nw.k});return steps.concat(tdQs(nw?3:4))}
+function tdStart(){td={steps:tdBuild(),n:0,rv:false,fin:false}}
+function tdCur(){return td&&!td.fin?td.steps[td.n]:null}
+function tdAdvance(){td.rv=false;td.n++;if(td.n>=td.steps.length){td.fin=true;if(!still())confetti()}}
+function tdRate(it,ok){const ns=ok?Math.min(5,it.stage+1):0;S.pl.rv[it.id]=[ns,dueAfter(ns),Date.now()];actPlus();if(it.kind==="m"&&ok&&ns>=3){setMk(it.id,{fixed:true});toast("📓 Moved to Fixed 🎉",2200)}plSave()}
+function tdStep(s){const sec=(ttl,arr)=>`<div class="mut" style="margin-top:10px">${ttl}</div>${arr.map(x=>`<div class="qlr">• ${e(x)}</div>`).join("")}`;
+ if(s.k==="rv"){const it=rvItems().find(z=>z.id===s.id);if(!it){return null}
+  let h=`<div class="card"><b>🔁 Review</b><div class="mut" style="margin:6px 0">${it.kind==="c"?"📘 Concept":"📓 Mistake"} · ${e(it.topic)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px"><b>${e(it.text)}</b></div>`;
+  if(!td.rv)return h+`<div class="mut" style="margin-top:8px">${it.kind==="c"?"Say it in your own words first.":"Try to solve it first."}</div><div class="acts"><button class="btn" data-td="show">👁️ Show</button></div></div>`;
+  if(it.kind==="c"&&QL[it.i])h+=sec("Check yourself against the 1-minute card:",QL[it.i].k.slice(0,4));
+  else if(it.kind==="m")h+=(it.a?`<div style="margin-top:8px">✅ <b>Answer:</b> ${e(it.a)}</div>`:`<div class="mut" style="margin-top:8px">No saved answer for this one.</div>`)+(it.note?`<div class="mut">📝 Your note: ${e(it.note)}</div>`:"");
+  return h+`<div class="mut" style="margin-top:10px">How did it go?</div><div class="acts"><button class="btn" data-td="yes" style="background:var(--ok);color:#fff">✅ ${it.kind==="c"?"I remembered":"I got it"}</button><button class="btn" data-td="no" style="background:var(--must);color:#fff">❌ Forgot</button></div></div>`}
+ if(s.k==="new"){const c=QL[s.i];return `<div class="card"><b>🆕 New concept</b><div class="mut" style="margin:6px 0">${EM[s.i]} ${e(TP[s.i][0])}</div><div style="overflow-wrap:anywhere;font-size:18px"><b>${e(TP[s.i][4][s.j])}</b></div>
+  <details style="margin-top:10px"><summary><b>⚡ 1-minute card for this topic</b></summary>${sec("Must know",c.k)}${sec("Formulas",c.f)}${sec("Watch out",[c.t])}</details>
+  <div class="mut" style="margin-top:10px">Read it once, then tap done. It comes back for review tomorrow.</div><div class="acts"><button class="btn" data-td="studied">✅ I studied it</button><button class="btn alt" data-td="skip">Skip for now</button></div></div>`}
+ if(!s.cq)s.cq=s.k==="q"?mcqItem(s.pi):drItem(null,s.t);
+ const last=td.n>=td.steps.length-1;
+ return `<div class="card">${qcardHtml(s.cq)}${s.cq.conf!==null?`<div class="acts"><button class="btn" data-td="next">${last?"Finish ✔️":"Next →"}</button></div>`:""}</div>`}
+function todayView(){const back=`<button class="chip" data-td="home">← Topics</button>`;
+ if(S.sub)return back+`<h1 style="margin-top:12px">▶️ Today in 5 minutes</h1><div class="card"><div class="mut">This works for Physics only for now.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(!td)tdStart();
+ if(td.fin){const rv=td.steps.filter(s=>s.k==="rv"&&s.ok!==undefined),qs=td.steps.filter(s=>s.cq&&s.cq.conf!==null),nw=td.steps.find(s=>s.k==="new"&&s.done),shaky=[...new Set(qs.filter(s=>!s.cq.ok||s.cq.conf==="g").map(s=>s.cq.t))];
+  return back+`<h1 style="margin-top:12px">🎉 Done for now</h1><div class="card"><div class="row"><span class="ic">🔥</span><b>${dayStreak()} day streak</b></div>
+  ${rv.length?`<div style="margin-top:8px">🔁 Reviews: <b>${rv.filter(s=>s.ok).length}</b> of ${rv.length} remembered</div>`:""}${nw?`<div style="margin-top:8px">🆕 New concept studied</div>`:""}${qs.length?`<div style="margin-top:8px">🧩 Questions: <b>${qs.filter(s=>s.cq.ok).length}</b> of ${qs.length} right${qs.some(s=>s.cq.ok&&s.cq.conf==="g")?" (some were guesses)":""}</div>`:""}
+  ${shaky.length?`<div class="mut" style="margin-top:10px">Practise these next:</div>${shaky.map(i=>`<button class="topic" data-ql="enterc|${i}">${EM[i]} ${e(TP[i][0])}<div class="mut">Open the 1-minute card</div></button>`).join("")}`:`<div class="mut" style="margin-top:10px">Nothing shaky today. Nice work.</div>`}
+  <div class="acts"><button class="btn" data-td="again">🔁 Another 5 minutes</button><button class="btn alt" data-td="home">Back to topics</button></div></div>`}
+ let s=tdCur(),body=s?tdStep(s):null,guard=0;while(td&&!td.fin&&s&&body===null&&guard++<20){td.n++;if(td.n>=td.steps.length){td.fin=true;return todayView()}s=tdCur();body=tdStep(s)}
+ if(td.fin)return todayView();
+ const n=td.steps.length,pct=Math.round(100*td.n/n);
+ return back+`<h1 style="margin-top:12px">▶️ Today in 5 minutes</h1><div class="mut">Step ${td.n+1} of ${n}</div><span class="bar" style="display:block;margin:8px 0"><i style="width:${pct}%"></i></span>${body}`}
+// ---------- calculation drill hub ----------
+let dr={f:"all",cq:null,n:0,ok:0,st:0};
+function drNew(){const f=dr.f==="all"?null:+dr.f,pool=f===null?drTopics():[f],i=pk(pool);dr.cq=drItem(null,i)}
+function drillView(){const back=`<button class="chip" data-dr="home">← Topics</button>`;
+ if(S.sub)return back+`<h1 style="margin-top:12px">🧮 Calculation drills</h1><div class="card"><div class="mut">Drills are for Physics only for now.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(!dr.cq)drNew();
+ let h=back+`<h1 style="margin-top:12px">🧮 Calculation drills</h1><div class="mut">New numbers every time. Pick the answer, then say how sure you are.</div>
+ <select id="drf" style="margin:8px 0">${`<option value="all">All topics (${DR.length} formulas)</option>`}${drTopics().map(t=>`<option value="${t}" ${String(dr.f)===String(t)?"selected":""}>${EM[t]} ${e(TP[t][0])}</option>`).join("")}</select>
+ <div class="row"><span class="mut sp">This session: <b>${dr.ok}</b> of ${dr.n} right</span><span>${dr.st>=3?"🔥 "+dr.st+" in a row":""}</span></div>
+ <div class="card">${qcardHtml(dr.cq)}${dr.cq.conf!==null?`<div class="acts"><button class="btn" data-dr="next">Next problem →</button></div>`:""}</div>`;
+ const w=DR.map(d=>({d,s:S.r6.dr[d.id]})).filter(x=>x.s&&x.s[1]>=2).sort((a,b)=>a.s[0]/a.s[1]-b.s[0]/b.s[1]).slice(0,4);
+ if(w.length)h+=`<div class="card"><b>🎯 Your weakest formulas</b>${w.map(x=>`<div class="row" style="margin-top:8px"><span class="sp">${EM[x.d.t]} ${e(x.d.n)}</span><b>${x.s[0]}/${x.s[1]}</b></div>`).join("")}</div>`;
+ return h}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-td],[data-dr],[data-r6]");if(!b)return;
+ if(b.dataset.r6!==undefined){const [a,x]=b.dataset.r6.split("|"),cq=view==="today"?(tdCur()||{}).cq:view==="drill"?dr.cq:null;if(!cq||cq.conf!==null)return;
+  if(a==="pick")cq.sel=+x;else if(a==="conf"&&cq.sel!==null){cq.conf=x;r6Resolve(cq);if(view==="drill"){dr.n++;if(cq.ok){dr.ok++;dr.st++;if(dr.st%5===0&&!still())confetti()}else dr.st=0}}
+  render();return}
+ if(b.dataset.dr!==undefined){const a=b.dataset.dr;if(a==="enter"){view="drill";dr.cq=null;dr.n=0;dr.ok=0;dr.st=0}else if(a==="home"){view="topics";cur=null}else if(a==="next")drNew();scrollTo(0,0);render();return}
+ const a=b.dataset.td,s=tdCur();
+ if(a==="start"){tdStart();view="today"}else if(a==="again"){tdStart()}else if(a==="home"){td=null;view="topics";cur=null}
+ else if(a==="show")td.rv=true;
+ else if((a==="yes"||a==="no")&&s&&s.k==="rv"){const it=rvItems().find(z=>z.id===s.id);if(it){tdRate(it,a==="yes");s.ok=a==="yes"}tdAdvance()}
+ else if(a==="studied"&&s&&s.k==="new"){S.m[s.key]=Date.now();s.done=true;apply();actPlus();save();push();if(S.fun&&Math.random()<.5)toast(rnd(["🎉 Concept done!","💪 Nice one!","🧠 Big brain!"]));tdAdvance()}
+ else if(a==="skip"&&s)tdAdvance();
+ else if(a==="next"&&s&&s.cq&&s.cq.conf!==null)tdAdvance();
+ scrollTo(0,0);render()});
+document.addEventListener("change",ev=>{if(ev.target.id==="drf"){dr.f=ev.target.value;dr.cq=null;dr.n=0;dr.ok=0;dr.st=0;render()}});
+
+// ---- Round 7: last weeks (one-page Must cheat sheet, exam-day tips) ----
+const R7TIPS=[["The night before",["Read the Must cheat sheet once, then stop","Pack your admission card, ID, pens and anything else your school lists","Sleep. A tired brain loses marks you already earned"]],
+["Morning",["Eat something and drink water","Arrive early","Skim formulas only; start nothing new"]],
+["In the exam",["Read the instructions, including how wrong answers are marked","Work out your time per question from the total time and question count","First pass: answer what you know. Mark hard ones and come back","If there is no penalty for wrong answers, leave nothing blank","Check now and then that your answer-sheet number matches the question"]],
+["Calculations",["Write the known values with units, then pick the formula","Convert to SI units first (cm to m, g to kg)","Cross out options with the wrong unit, sign or size"]]];
+const r7Must=()=>order().filter(i=>TP[i][1]==="Must");
+function r7View(){const bar=`<div class="noprint"><button class="chip" data-r7="home">← Topics</button></div>`;
+ if(view==="r7t")return bar+`<h1 style="margin-top:12px">🎒 Exam-day tips</h1>`+R7TIPS.map(([h,l])=>`<div class="card"><b>${h}</b>${l.map(x=>`<div style="margin-top:6px">• ${e(x)}</div>`).join("")}</div>`).join("");
+ return bar+`<h1 style="margin-top:12px">📄 Must cheat sheet</h1><div class="acts noprint"><button class="btn" data-r7="print">🖨️ Print or save as PDF</button><button class="btn alt" data-r7="copy">Copy sheet</button></div><div id="r7s">`+r7Must().map(i=>{const c=QL[i];return `<section><b>${e(TP[i][0])}</b>${c.k.slice(0,3).map(x=>`<div>• ${e(x)}</div>`).join("")}<div class="f">${c.f.map(e).join(" &nbsp;|&nbsp; ")}</div><div>⚠️ ${e(c.t)}</div></section>`}).join("")+`</div>`}
+(function(){const _r=render;render=function(){if(view!=="r7s"&&view!=="r7t")return _r();if(qlSpk)qlStop();theme();T=S.sub?[]:TP;$("app").innerHTML=`<div class="wrap">${r7View()}</div>`}})();
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-r7]");if(!b)return;const a=b.dataset.r7;
+ if(a==="print"){print();return}
+ if(a==="copy"){const t=r7Must().map(i=>[TP[i][0],...QL[i].k.slice(0,3).map(x=>"- "+x),QL[i].f.join(" | "),"Trap: "+QL[i].t].join("\n")).join("\n\n");navigator.clipboard.writeText(t).then(()=>toast("Copied ✅",1800),()=>toast("Copy failed",1800));return}
+ if(a==="home"){view="topics";cur=null}else view=a;scrollTo(0,0);render()});
+
+// ---- Exams library (year shelf): paste Claude's JSON, add to a year without erasing ----
+S.xm=S.xm&&typeof S.xm==="object"?S.xm:{};
+const xv={kind:"final",sub:0,open:null,add:null,del:null,show:{}},XK={final:"Final entrance",model:"Model exam"};
+const xStr=(v,n)=>String(v==null?"":v).trim().slice(0,n);
+const xSlug=t=>xStr(t,20).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const xId=(k,sub,y,name)=>"x"+k[0]+"_"+sub+"_"+y+(k==="model"&&xSlug(name)?"_"+xSlug(name):"");
+function xQ(r){if(!r||typeof r!=="object")return null;const q=xStr(r.q,3000),o=Array.isArray(r.o)?r.o.slice(0,6).map(x=>xStr(x,600)):[];if(!q||o.length<2)return null;
+ let a=r.a;if(typeof a==="string"){const c=a.trim().toUpperCase();a=/^[A-F]$/.test(c)?c.charCodeAt(0)-65:null}if(!(Number.isInteger(a)&&a>=0&&a<o.length))a=null;
+ const n=parseInt(r.n,10);return{n:n>0&&n<1000?n:0,q,o,a,why:xStr(r.why,600),topic:xStr(r.topic,80)}}
+const xKey=q=>q.n?"n"+q.n:"q"+q.q.toLowerCase();
+function xJoin(old,neu,replace){const m=new Map(old.map(q=>[xKey(q),q]));let added=0,same=0;neu.forEach(q=>{const k=xKey(q);if(m.has(k)){same++;if(replace)m.set(k,q)}else{added++;m.set(k,q)}});return{qs:[...m.values()].sort((a,b)=>(a.n||1e4)-(b.n||1e4)),added,same}}
+function xClean(d){if(!d||!/^x[fm]_\d_\d{4}(_[a-z0-9-]{1,20})?$/.test(d.id)||!SUBJ[d.sub]||!XK[d.kind])return null;return{id:d.id,kind:d.kind,sub:+d.sub,year:+d.year,name:xStr(d.name,40),qs:(Array.isArray(d.qs)?d.qs:[]).map(xQ).filter(Boolean),t:Number(d.t)||0,del:!!d.del}}
+function xMerge(list){let ch=false;list.map(xClean).filter(Boolean).forEach(d=>{const c=S.xm[d.id];
+ if(!c){S.xm[d.id]=d;ch=true;return}
+ const hi=d.t>c.t?d:c,lo=hi===d?c:d,qs=hi.del||lo.del?hi.qs:xJoin(lo.qs,hi.qs,true).qs;
+ const out={...hi,qs,t:qs.length>hi.qs.length?Math.max(Date.now(),hi.t+1):hi.t};
+ if(JSON.stringify(out)!==JSON.stringify(c)){S.xm[d.id]=out;ch=true}});if(ch)save();return ch}
+function xParse(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||b<a)return{err:"No JSON found. Copy Claude’s whole reply and paste it again."};
+ let d;try{d=JSON.parse(text.slice(a,b+1))}catch(x){return{err:"The JSON is cut off or broken. Ask Claude to send it again, in parts of 20 questions."}}
+ const raw=Array.isArray(d.questions)?d.questions:[],qs=raw.map(xQ).filter(Boolean);
+ return qs.length?{qs,bad:raw.length-qs.length,info:d.exam||{}}:{err:"No usable questions found. Use the “Copy prompt” button, then paste the reply."}}
+function xPrompt(f){const sub=SUBJ[f.sub][0];return `I am attaching an Ethiopian ${sub} ${XK[f.kind].toLowerCase()} paper, year ${f.year}. Extract every multiple-choice question exactly as printed. Reply with ONLY one JSON code block in this shape:
+{"exam":{"kind":"${f.kind}","subject":"${sub}","year":${f.year}},"questions":[{"n":1,"q":"question text","o":["option A","option B","option C","option D"],"a":"B","why":"one short reason","topic":"topic name"}]}
+Rules: keep the original question numbers. Do not write the A/B/C/D letters inside the options. If the paper has no answer key, solve each question yourself; if you are not sure, or a figure you need is unreadable, set "a" to null. Describe any needed figure in words inside "q". Never invent questions.${f.sub===0?" For topic, use one of: "+TP.map(t=>t[0]).join("; ")+".":""} If there are too many questions for one reply, send 20 at a time and wait for me to say "continue".`}
+function xAddView(){const f=xv.add,r=f.res,old=S.xm[xId(f.kind,f.sub,f.year,f.name)],has=old&&!old.del?old.qs:[],j=r&&r.qs?xJoin(has,r.qs,f.rep):null;
+ const opt=(v,l,c)=>`<option value="${v}" ${String(v)===String(c)?"selected":""}>${l}</option>`;
+ let h=`<button class="chip" data-x="close">← Exams</button><h1 style="margin-top:12px">Add an exam</h1><div class="card"><b>1. Which exam?</b><div class="xf"><select data-xf="kind">${opt("final",XK.final,f.kind)}${opt("model",XK.model,f.kind)}</select><select data-xf="sub">${SUBJ.map((x,k)=>opt(k,x[0],f.sub)).join("")}</select><label>Year (E.C.) <input type="number" data-xf="year" value="${e(String(f.year))}"></label>${f.kind==="model"?`<input type="text" data-xf="name" placeholder="Source or school (optional)" value="${e(f.name)}">`:""}</div></div>
+ <div class="card"><b>2. Copy the prompt</b><div class="mut">Paste it into Claude together with your exam PDF or photos.</div><div class="acts"><button class="btn" data-x="prompt">Copy prompt</button></div></div>
+ <div class="card"><b>3. Paste Claude’s reply</b><textarea data-xf="text" rows="6" placeholder="Paste the JSON here">${e(f.text)}</textarea><div class="acts"><button class="btn" data-x="check">Check it</button><label class="btn alt">Choose .json file<input type="file" id="xfile" accept=".json,.txt" hidden></label></div>${r&&r.err?`<div style="margin-top:8px;color:var(--must)">${e(r.err)}</div>`:""}</div>`;
+ if(j){const none=r.qs.filter(q=>q.a===null).length,i=r.info,diff=(i.year&&+i.year!==+f.year)||(i.subject&&String(i.subject).toLowerCase()!==SUBJ[f.sub][0].toLowerCase())||(i.kind&&i.kind!==f.kind);
+  h+=`<div class="card"><b>4. Check, then save</b><div style="margin:6px 0">${r.qs.length} questions read: ${j.added} new, ${j.same} already saved. ${none} without an answer.${r.bad?` ${r.bad} skipped because they were incomplete.`:""}</div>${diff?`<div style="color:var(--must)">The file says ${e(String(i.kind||""))} ${e(String(i.subject||""))} ${e(String(i.year||""))}. Check step 1 before saving.</div>`:""}
+  ${j.same?`<label class="mut"><input type="checkbox" data-xf="rep" ${f.rep?"checked":""}> Replace the ${j.same} already saved with these</label>`:""}<div class="mut" style="margin-top:6px">First: ${e((r.qs[0].n?r.qs[0].n+". ":"")+r.qs[0].q.slice(0,140))}</div><div class="acts"><button class="btn" data-x="save">Save to ${e(String(f.year))}</button></div></div>`}
+ return h}
+function xOpenView(x){let h=`<button class="chip" data-x="close">← Exams</button><h1 style="margin-top:12px">${SUBJ[x.sub][0]} ${x.year}</h1><div class="mut">${XK[x.kind]}${x.name?", "+e(x.name):""}. ${x.qs.length} questions. Tap “Show answer” after you choose.</div><div class="acts"><button class="btn alt" data-x="more|${x.id}">Add questions</button><button class="btn alt" data-x="del|${x.id}">${xv.del===x.id?"Tap again to delete":"Delete exam"}</button></div>`;
+ x.qs.forEach((q,k)=>{h+=`<div class="card" style="overflow-wrap:anywhere"><b>${q.n||k+1}. ${e(q.q)}</b>${q.o.map((o,m)=>`<div style="margin-top:6px">${"ABCDEF"[m]}. ${e(o)}</div>`).join("")}<div class="acts"><button class="btn alt" data-x="ans|${k}">${xv.show[k]?"Hide answer":"Show answer"}</button></div>${xv.show[k]?`<div style="margin-top:8px">${q.a===null?"No answer saved.":"✅ <b>"+"ABCDEF"[q.a]+"</b>"}${q.why?" "+e(q.why):""}</div>`:""}</div>`});return h}
+function xShelf(){const list=Object.values(S.xm).filter(x=>!x.del&&x.kind===xv.kind&&x.sub===xv.sub),years=[...new Set([2018,2017,2016,...list.map(x=>x.year)])].sort((a,b)=>b-a);
+ let h=`<h1>🗂️ Exams</h1><div class="duo">${Object.keys(XK).map(k=>`<button class="btn ${xv.kind===k?"":"alt"}" data-x="kind|${k}">${XK[k]}</button>`).join("")}</div><div class="chips" style="margin-top:10px">${SUBJ.map((x,k)=>`<button class="chip ${xv.sub===k?"on":""}" data-x="sub|${k}">${x[1]} ${x[0]}</button>`).join("")}</div>`;
+ years.forEach(y=>{const in_=list.filter(x=>x.year===y),row=(sub,btn)=>`<div class="card row"><div class="sp"><div style="font-size:24px;font-weight:800">${y}</div><div class="mut">${sub}</div></div>${btn}</div>`;
+  h+=in_.length?in_.map(x=>row(`${x.name?e(x.name)+", ":""}${x.qs.length} questions`,`<button class="btn alt" data-x="more|${x.id}">Add</button> <button class="btn" data-x="open|${x.id}">Open</button>`)).join(""):row("No questions yet",`<button class="btn alt" data-x="new|${y}">Add</button>`)});
+ return h+`<button class="btn" style="width:100%;margin-top:6px" data-x="new|2017">+ Add an exam</button>`}
+(function(){const _r=render;render=function(){_r();if(view!=="exams")return;const x=xv.open&&S.xm[xv.open];$("app").innerHTML=`<div class="wrap">${xv.add?xAddView():x&&!x.del?xOpenView(x):xShelf()}</div>`}})();
+document.addEventListener("click",ev=>{if(ev.target.closest('[data-v="exams"]')){xv.add=xv.open=null;render();return}
+ const b=ev.target.closest("[data-x]");if(!b)return;const [a,v]=b.dataset.x.split("|"),f=xv.add,form=o=>({kind:xv.kind,sub:xv.sub,year:2017,name:"",text:"",res:null,rep:false,...o});
+ if(a==="kind")xv.kind=v;else if(a==="sub")xv.sub=+v;else if(a==="new")xv.add=form({year:+v});
+ else if(a==="more"){const x=S.xm[v];xv.add=form({kind:x.kind,sub:x.sub,year:x.year,name:x.name})}
+ else if(a==="open"){xv.open=v;xv.show={};xv.del=null}else if(a==="close"){xv.add=xv.open=null}
+ else if(a==="ans")xv.show[v]=!xv.show[v];
+ else if(a==="del"){if(xv.del!==v)xv.del=v;else{S.xm[v]={...S.xm[v],qs:[],del:true,t:Date.now()};xv.open=xv.del=null;save();push()}}
+ else if(a==="prompt"){copy(xPrompt(f));return}
+ else if(a==="check")f.res=xParse(f.text);
+ else if(a==="save"){const y=+f.year;if(!(y>=1990&&y<=2100)){toast("Enter a 4-digit year",2200);return}
+  const id=xId(f.kind,f.sub,y,f.name),c=S.xm[id],j=xJoin(c&&!c.del?c.qs:[],f.res.qs,f.rep);
+  S.xm[id]={id,kind:f.kind,sub:f.sub,year:y,name:f.kind==="model"?xStr(f.name,40):"",qs:j.qs,t:Date.now(),del:false};save();push();
+  xv.kind=f.kind;xv.sub=f.sub;xv.add=xv.open=null;toast("Saved: "+j.added+" new questions",2200)}
+ if(a!=="ans"&&a!=="del")scrollTo(0,0);render()});
+document.addEventListener("input",ev=>{const k=ev.target.dataset.xf,f=xv.add;if(!k||!f)return;f[k]=k==="rep"?ev.target.checked:k==="sub"?+ev.target.value:ev.target.value;if(k!=="rep")f.res=null});
+document.addEventListener("change",async ev=>{const f=xv.add;if(!f)return;if(ev.target.id==="xfile"&&ev.target.files[0]){f.text=await ev.target.files[0].text();f.res=xParse(f.text);render()}else if(ev.target.dataset.xf&&ev.target.dataset.xf!=="text")render()});
 
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
