@@ -216,7 +216,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
    order().forEach(i=>{const t=T[i];if(tier!=="All"&&t[1]!==tier)return;if(sq&&!(t[0]+" "+t[4].join(" ")+" "+upText(S.sub,t[0])).toLowerCase().includes(sq.toLowerCase()))return;const c=cnt(i),L=t[4].length;found++;
     h+=`<button class="topic" data-o="${i}"><div class="row"><span class="ic">${em(i)}</span><b class="sp">${e(t[0])}</b><span class="tag ${tcls(t[1])}">${t[1]==="Skip-if-short"?"Skip":t[1]}</span></div>
     <div class="mut">2017: ${YR[t[0]][0]} questions, 2018 mock: ${YR[t[0]][1]}</div>
-    <div class="row"><div class="bar sp"><i style="width:${100*c/L}%"></i></div><span class="mut">${c}/${L}${countFor(S.sub,t[0])?" · 📎 "+countFor(S.sub,t[0]):""}</span></div></button>`});
+    <div class="row"><div class="bar sp"><i style="width:${100*c/L}%"></i></div><span class="mut">${c}/${L}${countFor(S.sub,t[0])?" · 📎 "+countFor(S.sub,t[0]):""}${noteCount(S.sub,t[0])?" · 📝 "+noteCount(S.sub,t[0]):""}</span></div></button>`});
    h+=`</div>${found?"":'<div class="mut">No topics match. Try another word.</div>'}
    ${library(0)}<h2 class="sec">Extras</h2><details class="card"><summary><b>🔁 Seen more than once</b></summary>${REP.map(r=>`<div style="margin-top:8px">${r}</div>`).join("")}</details>${S.fun?memeCard():""}`;
   }
@@ -230,13 +230,15 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   t[4].forEach((c,j)=>{const d=S.done[key(i,j)];
    h+=`<div class="con ${d?"d":""}"><input type="checkbox" data-c="${j}" ${d?"checked":""} aria-label="studied"><div class="sp"><div class="t">${e(c)}</div>
    <div class="acts"><button class="btn alt" data-cc="${j}">Copy concept</button><button class="btn" data-cp="${j}">Copy as prompt</button></div></div></div>`});
-  h+="</div>"+topicUploads(S.sub,t[0]);
+  h+="</div>"+noteCard(S.sub,t[0])+topicUploads(S.sub,t[0]);
  }else if(view==="prompts"){
   h+=`<h1>✨ Prompt library</h1><div class="mut">Copy, then paste into any AI tutor. Type a topic to fill it in.</div>
   <div class="card"><input type="text" id="ti" placeholder="Topic or concept (e.g. Bernoulli equation)" value="${e(topicIn)}"></div>`;
   P.forEach((p,k)=>{h+=`<div class="card"><div class="row"><b>${p[0]}</b><span class="sp"></span><button class="btn" data-pc="${k}">Copy</button></div><pre>${e(p[1].replace(/\{T\}/g,topicIn||"[your topic]"))}</pre></div>`});
  }else if(view==="study"){h+=study();
  }else if(view==="add"){h+=addView();
+ }else if(view==="notes"){h+=notesHub();
+ }else if(view==="note"){h+=noteEditor();
  }else{
   h+=`<h1>⚙️ Settings</h1><div class="card"><b>Appearance</b><div class="chips" style="margin-top:8px;flex-wrap:wrap">${[["auto","🌗 Auto"],["light","☀️ Light"],["dark","🌙 Dark"],["midnight","🌌 Midnight"],["ocean","🌊 Ocean"],["forest","🌲 Forest"],["sunset","🌅 Sunset"],["candy","🍬 Candy"],["paper","📜 Paper"]].map(x=>`<button class="chip ${S.theme===x[0]?"on":""}" data-th="${x[0]}">${x[1]}</button>`).join("")}</div>
   <div class="mut">Pick a look. Auto follows your phone’s dark mode.</div></div>
@@ -245,7 +247,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   <div class="card mut">Rankings lean on the 2017 official paper, then the 2018 mock, with 2016 (partial) and 2004–2008 as support. Past papers show what is likely, not guaranteed.</div>`;
  }
  a.innerHTML=h;
- $("nav").innerHTML=[["topics","📚","Topics"],["study","🎯","Study"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
+ $("nav").innerHTML=[["topics","📚","Topics"],["study","🎯","Study"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="notes"&&view==="note")?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-v],[data-sub],[data-fun],[data-jk],[data-mm],[data-t],[data-o],[data-th],[data-pc],[data-cc],[data-cp],[data-tp],[data-qa],[data-nq],[data-wk],#back,#rs");if(!b)return;const d=b.dataset;
  if(d.qa!==undefined){if(qz.p!==null)return;qz.p=+d.qa;S.q=S.q||{};S.q[qz.i]=[qz.o[qz.p]===QB[qz.i][1]?0:1,Date.now()];save();push()}else if(d.nq)newQ();else if(d.wk){weeks=S.weeks=+d.wk;touch()}else if(d.v){view=d.v;cur=null}else if(d.sub!==undefined){S.sub=+d.sub;cur=null;sq="";touch()}else if(d.fun!==undefined){S.fun=d.fun==="1";touch()}else if(d.jk!==undefined){joke();return}else if(d.mm!==undefined){mi=(mi+1)%MM.length}else if(d.t)tier=d.t;else if(d.o!==undefined){view="topics";cur=+d.o;if(!S.sub){S.last=[cur,Date.now()];save();push()}scrollTo(0,0);if(S.fun&&Math.random()<.5)setTimeout(()=>toast(rnd(JK),4200),700)}else if(b.id==="back")cur=null;
  else if(d.th){S.theme=d.th;touch()}
@@ -281,10 +283,10 @@ async function cloud(){if(!window.claude||!claude.use)return;
  ref.onSnapshot(sn=>{if(sn.metadata.fromCache)return;const d=sn.exists?sn.data():null,ch=merge(d),first=!ready;ready=true;if(d&&d.setup){S.setup=1;save();closeWelcome()}
   const m=(d&&d.m)||{};if(first&&((S.setup&&!(d&&d.setup))||Object.keys(S.m).some(k=>m[k]!==S.m[k])||JSON.stringify((d&&d.q)||{})!==JSON.stringify(S.q||{})||(S.last&&(!d||!d.last||d.last[1]<S.last[1]))||(S.st||0)>((d&&d.set&&d.set.t)||0)||(S.sk&&(!d||!d.sk||d.sk[1]<S.sk[1]))))push();else say("☁️ Synced to your Claude account.");
   if(ch&&!(document.activeElement&&document.activeElement.type==="text"))render()},()=>say("⚠️ Cloud unavailable. Saved on this device."))}
-document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),up:Object.values(S.up).filter(u=>!u.del)});
+document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del)});
  if(dl){try{await dl.save({filename:"physics_backup.json",data})}catch(x){toast("Backup not saved")}}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="physics_backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast("Backup downloaded ✓")}});
 document.addEventListener("change",async ev=>{if((ev.target.id!=="im"&&ev.target.id!=="wim")||!ev.target.files[0])return;
- try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
+ try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
 const still=()=>!S.fun||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function burst(x,y,n){if(still())return;for(let i=0;i<n;i++){const z=document.createElement("span"),a=Math.PI*2*i/n,r=30+Math.random()*40;z.className="zap";z.textContent="✦";z.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;document.body.appendChild(z);setTimeout(()=>z.remove(),650)}}
 for(let i=0;i<14;i++){const z=document.createElement("span");z.className="star";z.textContent="✦";z.style.cssText=`left:${Math.random()*96}vw;top:${Math.random()*92}vh;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*3}s`;document.body.appendChild(z)}
@@ -354,7 +356,7 @@ function watchUploads(db,id){const ref=db.collection("data/users/"+id+"/lib/uplo
 function itemRows(topic,sub,list){let h="";for(const k in KINDS){const mine=list.filter(x=>x.u.kind===k);if(!mine.length)continue;
  h+=`<div style="margin-top:12px"><b>${KINDS[k][0]} ${KINDS[k][1]}</b></div>`;
  mine.forEach(x=>{h+=`<div class="mut" style="margin-top:6px">From ${e(x.u.name)}</div>`;x.items.forEach((it,j)=>{const ref=`${x.u.id}|${e(topic)}|${j}`;
-  h+=`<div class="con"><div class="sp"><div style="white-space:pre-wrap;overflow-wrap:anywhere">${e(it)}</div><div class="acts"><button class="btn alt" data-ui="c|${ref}">Copy</button><button class="btn" data-ui="p|${ref}">Copy as prompt</button></div></div></div>`})})}
+  h+=`<div class="con"><div class="sp"><div style="white-space:pre-wrap;overflow-wrap:anywhere">${e(it)}</div><div class="acts"><button class="btn alt" data-ui="c|${ref}">Copy</button><button class="btn" data-ui="p|${ref}">Copy as prompt</button><button class="btn alt" data-ui="n|${ref}">📌 To notes</button></div></div></div>`})})}
  return h}
 function topicUploads(sub,topic){const l=itemsFor(sub,topic);return l.length?`<div class="card"><b>📂 From your uploads</b><div class="mut">Sorted by Claude. Check it against your original.</div>${itemRows(topic,sub,l)}</div>`:""}
 const addBtn=`<button class="btn" data-add="1" style="width:100%;margin:8px 0">➕ Add exams, notes or outlines</button>`;
@@ -440,7 +442,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
  if(t.id==="us")upSub=+t.value;
  else if(t.dataset.file&&t.files.length&&!(job&&job.busy))process([...t.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),t.dataset.file)});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-add],[data-home],[data-kind],[data-stop],[data-drop],[data-save],[data-del],[data-ui],[data-cprompt],[data-check]");if(!b)return;const d=b.dataset;
- if(d.ui){const [mode,id,topic,j]=d.ui.split("|"),u=S.up[id],g=u&&u.groups.find(g=>g.topic.toLowerCase()===topic.toLowerCase());if(!g)return;const it=g.items[+j];copy(mode==="c"?topic+": "+it:P[S.style][1].replace(/\{T\}/g,()=>topic+" — focus on: "+it));return}
+ if(d.ui){const [mode,id,topic,j]=d.ui.split("|"),u=S.up[id],g=u&&u.groups.find(g=>g.topic.toLowerCase()===topic.toLowerCase());if(!g)return;const it=g.items[+j];if(mode==="n"){pinNote(u.sub,g.topic,it,KINDS[u.kind][1],u.kind);return}copy(mode==="c"?topic+": "+it:P[S.style][1].replace(/\{T\}/g,()=>topic+" — focus on: "+it));return}
  if(d.cprompt){const known=[...new Set([...(upSub?[]:TP.map(t=>t[0])),...uploads(upSub).flatMap(u=>u.groups.map(g=>g.topic))])];copy(ask(upKind,upSub,known)+"\n\nThe material is in the file I attached. Put your whole reply in one code block.");return}
  if(d.check){readReply()}else if(d.add){view="add";cur=null;upSub=S.sub;scrollTo(0,0)}else if(d.home){view="topics";cur=null}else if(d.kind)upKind=d.kind;
  else if(d.stop){job.ctl.abort();job=null}else if(d.drop)job=null;
@@ -449,7 +451,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-add],[da
  render()});
 // ---- Sync to cloud: private GitHub repository ----
 const GK="physgh";let G={};try{G=JSON.parse(localStorage.getItem(GK)||"{}")||{}}catch(e){G={}}
-G.sha=typeof G.sha==="string"?G.sha:"";G.up=G.up||{};
+G.sha=typeof G.sha==="string"?G.sha:"";G.up=G.up||{};G.nt=G.nt||{};
 const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
 let gmsg="",gbusy=false,gagain=false,gtimer=null,gsure=false,gin={repo:G.repo||"",token:""};
 const gon=()=>!!(G.repo&&G.token);
@@ -475,9 +477,13 @@ async function gpull(){let ch=false;const s=await gread("state.json");
  const dir=await gapi("GET","/contents/up");
  if(Array.isArray(dir))for(const f of dir){const m=/^(u[a-z0-9]{6,30})\.json$/.exec(f.name);if(!m)continue;const id=m[1];if((G.up[id]||{}).sha===f.sha)continue;
   const j=await gread("up/"+f.name);if(!j||!j.data)continue;if(mergeUp([j.data]))ch=true;G.up[id]={sha:f.sha,t:Number(j.data.t)||0}}
+ G.nt=G.nt||{};const nd=await gapi("GET","/contents/nt");
+ if(Array.isArray(nd))for(const f of nd){const m=/^(k[a-z0-9]{1,8})\.json$/.exec(f.name);if(!m)continue;const id=m[1];if((G.nt[id]||{}).sha===f.sha)continue;
+  const j=await gread("nt/"+f.name);if(!j||!j.data)continue;if(mergeNt([j.data]))ch=true;G.nt[id]={sha:f.sha,t:Number(j.data.t)||0}}
  gsave();return ch}
 async function gpushAll(){
  for(const u of Object.values(S.up)){const r=G.up[u.id];if(r&&r.t>=u.t)continue;const res=await gput("up/"+u.id+".json",u,r&&r.sha);G.up[u.id]={sha:res.content.sha,t:u.t};gsave()}
+ G.nt=G.nt||{};for(const n of Object.values(S.nt||{})){const r=G.nt[n.id];if(r&&r.t>=n.t)continue;const res=await gput("nt/"+n.id+".json",n,r&&r.sha);G.nt[n.id]={sha:res.content.sha,t:n.t};gsave()}
  const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,mk:S.mk||{},setup:!!S.setup},str=JSON.stringify(body);
  if(str!==G.last){const res=await gput("state.json",body,G.sha);G.sha=res.content.sha;G.last=str;gsave()}}
 async function gsync(){if(!gon())return;if(gbusy){gagain=true;return}gbusy=true;let changed=false;
@@ -546,7 +552,7 @@ function mkBook(){const all=mkList(S.sub).sort((a,b)=>b.t-a.t),todo=all.filter(m
  const row=m=>`<div class="con"><div class="sp" style="min-width:0"><div class="row"><span class="tag Should" style="background:var(--acc);color:var(--accI)">${e(m.topic)}</span><span class="mut">${new Date(m.t).toLocaleDateString()}</span></div>
   <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0">${e(m.q)}</div>${m.a?`<div class="mut">✅ Answer: ${e(m.a)}</div>`:""}
   <textarea data-mkn="${m.id}" rows="2" ${TA} placeholder="Why did I get it wrong?">${e(m.note)}</textarea>
-  <div class="acts"><button class="btn alt" data-mkfix="${m.id}">${m.fixed?"↩️ Not fixed yet":"✅ Got it now"}</button><button class="btn alt" data-mkp="${m.id}">Copy as prompt</button><button class="btn alt" data-mkdel="${m.id}">${armMk===m.id?"Tap again":"Delete"}</button></div></div></div>`;
+  <div class="acts"><button class="btn alt" data-mkfix="${m.id}">${m.fixed?"↩️ Not fixed yet":"✅ Got it now"}</button><button class="btn alt" data-mkp="${m.id}">Copy as prompt</button><button class="btn alt" data-mkpin="${m.id}">📌 To notes</button><button class="btn alt" data-mkdel="${m.id}">${armMk===m.id?"Tap again":"Delete"}</button></div></div></div>`;
  const shown=mkAll?todo:todo.slice(0,20);
  return `<details class="card" id="mkbook" ${mkOpen?"open":""}><summary><b>📓 Mistake notebook</b> <span class="mut">${todo.length} to fix · ${done.length} fixed</span></summary>
  ${all.length?"":'<div class="mut" style="margin-top:8px">Empty. Questions you miss are saved here by themselves, and you can write why you missed them.</div>'}
@@ -601,6 +607,94 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-qt],[dat
  else if(d.mkp){const m=S.mk[d.mkp];if(m&&!m.del)copy(askPrompt(m.sub,m.topic,m.q,m.a,m.note));return}
  else if(d.mkdel){if(armMk!==d.mkdel)armMk=d.mkdel;else{S.mk[d.mkdel]={id:d.mkdel,t:Date.now(),del:true};save();push();armMk=null;toast("Deleted")}}
  else if(d.mkmore!==undefined)mkAll=!mkAll;
+ render()});
+// ---- Round 2: my notes (text, definition, formula, checklist, table) ----
+const sl=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+const bid=()=>"b"+Math.random().toString(36).slice(2,9);
+const LBL={text:"📝 Text",def:"📖 Definition",formula:"🧮 Formula",check:"☑️ Checklist",table:"📊 Table"};
+function cleanBlock(b){if(!b||typeof b!=="object")return null;const id=/^b[a-z0-9]{3,12}$/.test(b.id)?b.id:bid(),base={id,type:b.type,pin:!!b.pin,src:sl(b.src,40),o:sl(b.o,600)};
+ if(b.type==="text")return {...base,text:sl(b.text,4000)};
+ if(b.type==="def")return {...base,term:sl(b.term,120),text:sl(b.text,2000)};
+ if(b.type==="formula")return {...base,text:sl(b.text,300),what:sl(b.what,300)};
+ if(b.type==="check")return {...base,items:(Array.isArray(b.items)?b.items:[]).slice(0,40).map(x=>({text:sl(x&&x.text,300),done:!!(x&&x.done)}))};
+ if(b.type==="table"){const rows=(Array.isArray(b.rows)?b.rows:[]).slice(0,15).map(r=>(Array.isArray(r)?r:[]).slice(0,8).map(c=>sl(c,200)));const w=Math.max(1,...rows.map(r=>r.length));
+  return {...base,rows:(rows.length?rows:[[""]]).map(r=>{while(r.length<w)r.push("");return r})}}
+ return null}
+function cleanNote(n){if(!n||typeof n!=="object"||!/^k[a-z0-9]{1,8}$/.test(n.id)||typeof n.t!=="number")return null;if(n.del)return {id:n.id,t:n.t,del:true};if(!SUBJ[n.sub])return null;
+ return {id:n.id,t:n.t,sub:n.sub,topic:str(n.topic,80)||"General",blocks:(Array.isArray(n.blocks)?n.blocks:[]).slice(0,80).map(cleanBlock).filter(Boolean)}}
+S.nt=S.nt||{};
+const nid=(sub,topic)=>hid("n|"+sub+"|"+topic.toLowerCase());
+function ntGet(sub,topic,create){const id=nid(sub,topic);let d=S.nt[id];
+ if((!d||d.del)&&create){if(Object.values(S.nt).filter(x=>!x.del).length>=200){toast("You have 200 notes. Delete one first.",3000);return null}d=S.nt[id]={id,t:Date.now(),sub,topic:str(topic,80)||"General",blocks:[]}}
+ return d&&!d.del?d:null}
+const noteCount=(sub,topic)=>{const d=ntGet(sub,topic);return d?d.blocks.length:0};
+function mergeNt(list){let ch=false;for(const raw of list){const u=cleanNote(raw);if(u&&u.t>((S.nt[u.id]||{}).t||0)){S.nt[u.id]=u;ch=true}}if(ch)save();return ch}
+let ncur=null,nback=null,nsq="",ntInput="",armBlk=null,armNote=false,pendNt=null,ntTimer=null,nfocus=null;
+function touchNt(d){d.t=Date.now();save();push()}
+function dirtyNt(d){pendNt=d;clearTimeout(ntTimer);ntTimer=setTimeout(flushNt,500)}
+function flushNt(){clearTimeout(ntTimer);if(pendNt){touchNt(pendNt);pendNt=null}}
+addEventListener("pagehide",flushNt);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushNt()});
+function blockText(b){if(b.type==="text")return b.text;if(b.type==="def")return b.term+": "+b.text;if(b.type==="formula")return b.text+(b.what?"   ("+b.what+")":"");
+ if(b.type==="check")return b.items.map(x=>(x.done?"[x] ":"[ ] ")+x.text).join("\n");return b.rows.map(r=>r.join("\t")).join("\n")}
+const noteText=d=>d.topic+" ("+SUBJ[d.sub][0]+")\n\n"+d.blocks.map(blockText).join("\n\n");
+function newBlock(type){const b={id:bid(),type,pin:false,src:"",o:""};if(type==="text")b.text="";if(type==="def"){b.term="";b.text=""}if(type==="formula"){b.text="";b.what=""}
+ if(type==="check")b.items=[{text:"",done:false}];if(type==="table")b.rows=[["",""],["",""],["",""]];return b}
+function pinNote(sub,topic,text,src,kind){const d=ntGet(sub,topic,true);if(!d)return;
+ if(d.blocks.some(b=>b.o===text)){toast("Already in your notes for "+topic,2500);return}
+ if(d.blocks.length>=80){toast("This note is full (80 blocks).",3000);return}
+ const m=kind==="summary"&&/^(.{2,60}?)\s*(?::|\s[-–—]\s)\s*(.{3,})$/s.exec(text),b=newBlock(m?"def":"text");
+ if(m){b.term=m[1].trim();b.text=m[2].trim()}else b.text=text;b.pin=true;b.src=src;b.o=text.slice(0,600);d.blocks.push(b);touchNt(d);toast("📌 Added to your "+topic+" notes",2500)}
+function noteCard(sub,topic){const n=noteCount(sub,topic);return `<div class="card"><b>📝 My notes</b><div class="mut" style="margin:4px 0 8px">${n?n+" block"+(n>1?"s":"")+" saved.":"Write your own definitions, formulas, checklists and tables for this topic."}</div><button class="btn" data-nopen="${e(topic)}">${n?"Open my notes":"✏️ Start notes"}</button></div>`}
+function notesHub(){const names=qTopics(),seen=new Set(names.map(x=>x.toLowerCase())),docs=Object.values(S.nt).filter(d=>!d.del&&d.sub===S.sub);
+ docs.forEach(d=>{if(!seen.has(d.topic.toLowerCase())){seen.add(d.topic.toLowerCase());names.push(d.topic)}});
+ const list=names.map(n=>({n,d:ntGet(S.sub,n)})).filter(x=>!nsq||(x.n+" "+(x.d?x.d.blocks.map(blockText).join(" "):"")).toLowerCase().includes(nsq.toLowerCase())).sort((a,b)=>(b.d?b.d.t:0)-(a.d?a.d.t:0));
+ let h=`<h1>📝 Notes</h1><div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>
+ <div class="card"><b>New topic</b><div class="row" style="margin-top:8px"><input type="text" id="ntopic" placeholder="Topic name" value="${e(ntInput)}"><button class="btn" data-nnew="1">Create</button></div></div>
+ <input type="text" id="nsq" placeholder="🔍 Search topics and notes" value="${e(nsq)}" style="margin:8px 0"><div class="list">`;
+ list.forEach(x=>{h+=`<button class="topic" data-nopen="${e(x.n)}"><div class="row"><span class="ic">📝</span><b class="sp">${e(x.n)}</b></div><div class="mut">${x.d&&x.d.blocks.length?x.d.blocks.length+" block"+(x.d.blocks.length>1?"s":""):"No notes yet"}</div></button>`});
+ return h+`</div>${list.length?"":'<div class="mut">No topics yet. Create one above, or add material first.</div>'}`}
+function blockHtml(b,i,n){const id=b.id,F=(f,x,y)=>`data-nf="${id}|${f}${x!==undefined?"|"+x:""}${y!==undefined?"|"+y:""}"`,TX='style="min-height:5em;field-sizing:content;max-height:60vh"';
+ let h=`<div class="card" data-blk="${id}"><div class="row" style="margin-bottom:8px;flex-wrap:wrap"><b class="sp">${LBL[b.type]}${b.pin?` <span class="mut">📌 ${e(b.src||"pinned")}</span>`:""}</b>
+ <button class="btn alt" data-bm="${id}|-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="btn alt" data-bm="${id}|1" ${i<n-1?"":"disabled"} aria-label="Move down">↓</button><button class="btn alt" data-bc="${id}">Copy</button><button class="btn alt" data-bd="${id}">${armBlk===id?"Tap again":"🗑"}</button></div>`;
+ if(b.type==="text")h+=`<textarea ${F("text")} ${TA} ${TX} placeholder="Write anything…">${e(b.text)}</textarea>`;
+ else if(b.type==="def")h+=`<input type="text" ${F("term")} placeholder="Term" value="${e(b.term)}" style="font-weight:700"><textarea ${F("text")} ${TA} ${TX} placeholder="Definition">${e(b.text)}</textarea>`;
+ else if(b.type==="formula")h+=`<input type="text" ${F("text")} placeholder="e.g. F = m × a" value="${e(b.text)}" style="font-family:ui-monospace,Menlo,monospace;font-size:18px"><input type="text" ${F("what")} placeholder="What it means, units" value="${e(b.what)}" style="margin-top:6px">`;
+ else if(b.type==="check")h+=b.items.map((x,k)=>`<div class="row" style="margin-top:6px"><input type="checkbox" data-nck="${id}|${k}" ${x.done?"checked":""} style="width:22px;height:22px;accent-color:var(--ok);flex:none" aria-label="done"><input type="text" ${F("ci",k)} value="${e(x.text)}" placeholder="Item" style="${x.done?"text-decoration:line-through;opacity:.6":""}"><button class="btn alt" data-nrm="${id}|${k}" aria-label="Remove item">×</button></div>`).join("")+`<div class="acts"><button class="btn alt" data-nadd="${id}">➕ Item</button></div>`;
+ else h+=`<div style="overflow-x:auto"><table style="border-collapse:collapse">${b.rows.map((r,y)=>`<tr>${r.map((c,x)=>`<td style="padding:2px"><input type="text" ${F("tc",y,x)} value="${e(c)}" style="min-width:110px;${y===0?"font-weight:700;":""}"></td>`).join("")}</tr>`).join("")}</table></div>
+  <div class="acts"><button class="btn alt" data-nt="${id}|addr">➕ Row</button><button class="btn alt" data-nt="${id}|addc">➕ Column</button><button class="btn alt" data-nt="${id}|delr">➖ Row</button><button class="btn alt" data-nt="${id}|delc">➖ Column</button></div><div class="mut">The first row is the heading.</div>`;
+ return h+"</div>"}
+function noteEditor(){if(!ncur)return '<div class="card">Nothing open.</div>';const d=ntGet(ncur.sub,ncur.topic),bl=d?d.blocks:[];
+ return `<button class="chip" data-nback="1">← Back</button><h1 style="margin-top:12px">📝 ${e(ncur.topic)}</h1><div class="mut">${e(SUBJ[ncur.sub][1]+" "+SUBJ[ncur.sub][0])} · saved automatically</div>
+ <div class="card"><b>Add</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${Object.entries(LBL).map(([k,v])=>`<button class="chip" data-na="${k}">${v}</button>`).join("")}</div></div>
+ ${bl.length?`<div class="acts" style="margin:8px 0"><button class="btn alt" data-ncopy="1">Copy all notes</button><button class="btn alt" data-nprompt="1">Ask Claude to check them</button></div>`:'<div class="card mut">Empty. Tap Add above to start with a definition, a formula, a checklist or a table. You can also tap 📌 on an uploaded item to move it here.</div>'}
+ ${bl.map((b,i)=>blockHtml(b,i,bl.length)).join("")}${d?`<div class="acts" style="margin-top:16px"><button class="btn alt" data-ndel="1">${armNote?"Tap again to delete this note":"Delete this note"}</button></div>`:""}`}
+function focusBlk(){if(!nfocus)return;const el=document.querySelector(nfocus);nfocus=null;if(el){el.focus();if(el.setSelectionRange&&el.value)el.setSelectionRange(el.value.length,el.value.length)}}
+function nrender(){render();focusBlk()}
+document.addEventListener("input",ev=>{const t=ev.target;
+ if(t.id==="nsq"){nsq=t.value;render();const x=$("nsq");x.focus();x.setSelectionRange(nsq.length,nsq.length);return}
+ if(t.id==="ntopic"){ntInput=t.value;return}
+ if(!t.dataset||!t.dataset.nf||!ncur)return;const d=ntGet(ncur.sub,ncur.topic);if(!d)return;const [id,f,x,y]=t.dataset.nf.split("|"),b=d.blocks.find(z=>z.id===id);if(!b)return;
+ if(f==="ci"){if(b.items[+x])b.items[+x].text=sl(t.value,300)}else if(f==="tc"){if(b.rows[+x])b.rows[+x][+y]=sl(t.value,200)}else b[f]=sl(t.value,f==="text"&&b.type==="text"?4000:f==="text"?2000:300);dirtyNt(d)});
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset||!t.dataset.nck||!ncur)return;const d=ntGet(ncur.sub,ncur.topic);if(!d)return;const [id,k]=t.dataset.nck.split("|"),b=d.blocks.find(z=>z.id===id);if(b&&b.items[+k]){b.items[+k].done=t.checked;touchNt(d);nrender()}});
+document.addEventListener("keydown",ev=>{const t=ev.target;if(ev.key!=="Enter"||!t.dataset||!t.dataset.nf||!ncur)return;const [id,f,x]=t.dataset.nf.split("|");if(f!=="ci")return;ev.preventDefault();
+ const d=ntGet(ncur.sub,ncur.topic),b=d&&d.blocks.find(z=>z.id===id);if(!b||b.items.length>=40)return;b.items.splice(+x+1,0,{text:"",done:false});touchNt(d);nfocus=`[data-nf="${id}|ci|${+x+1}"]`;nrender()});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-nopen],[data-nback],[data-nnew],[data-na],[data-bm],[data-bc],[data-bd],[data-nrm],[data-nadd],[data-nt],[data-ncopy],[data-nprompt],[data-ndel],[data-mkpin]");if(!b)return;const dd=b.dataset;flushNt();
+ const doc=()=>ncur&&ntGet(ncur.sub,ncur.topic),blk=id=>{const d=doc();return d&&d.blocks.find(z=>z.id===id)};
+ if(dd.nopen!==undefined){ncur={sub:S.sub,topic:dd.nopen};nback={view,cur};armBlk=null;armNote=false;view="note";scrollTo(0,0)}
+ else if(dd.nnew){const n=ntInput.trim().replace(/\|/g,"/").slice(0,80);if(!n){toast("Type a topic name first.",2000);return}ntInput="";ncur={sub:S.sub,topic:n};nback={view:"notes",cur:null};view="note";scrollTo(0,0)}
+ else if(dd.nback){view=nback?nback.view:"notes";cur=nback?nback.cur:null;ncur=null;armBlk=null;armNote=false}
+ else if(dd.na){const d=ntGet(ncur.sub,ncur.topic,true);if(!d)return;if(d.blocks.length>=80){toast("This note is full (80 blocks).",3000);return}const nb=newBlock(dd.na);d.blocks.push(nb);touchNt(d);nfocus=`[data-blk="${nb.id}"] [data-nf]`;nrender();return}
+ else if(dd.bm){const [id,s]=dd.bm.split("|"),d=doc();if(d){const i=d.blocks.findIndex(z=>z.id===id),j=i+ +s;if(i>=0&&j>=0&&j<d.blocks.length){[d.blocks[i],d.blocks[j]]=[d.blocks[j],d.blocks[i]];touchNt(d)}}}
+ else if(dd.bc){const x=blk(dd.bc);if(x)copy(blockText(x));return}
+ else if(dd.bd){if(armBlk!==dd.bd)armBlk=dd.bd;else{const d=doc();if(d){d.blocks=d.blocks.filter(z=>z.id!==dd.bd);touchNt(d)}armBlk=null}}
+ else if(dd.nrm){const [id,k]=dd.nrm.split("|"),x=blk(id),d=doc();if(x&&x.items.length){x.items.splice(+k,1);if(!x.items.length)x.items.push({text:"",done:false});touchNt(d)}}
+ else if(dd.nadd){const x=blk(dd.nadd),d=doc();if(x&&x.items.length<40){x.items.push({text:"",done:false});touchNt(d);nfocus=`[data-nf="${x.id}|ci|${x.items.length-1}"]`}}
+ else if(dd.nt){const [id,op]=dd.nt.split("|"),x=blk(id),d=doc();if(x){const w=x.rows[0].length;
+  if(op==="addr"&&x.rows.length<15)x.rows.push(Array(w).fill(""));else if(op==="addc"&&w<8)x.rows.forEach(r=>r.push(""));else if(op==="delr"&&x.rows.length>1)x.rows.pop();else if(op==="delc"&&w>1)x.rows.forEach(r=>r.pop());else{toast("That is the limit.",1500);return}touchNt(d)}}
+ else if(dd.ncopy){const d=doc();if(d)copy(noteText(d));return}
+ else if(dd.nprompt){const d=doc();if(d)copy(`These are my own study notes for the Ethiopian national exam (ESSLCE). First check them for mistakes or missing key points and correct them in simple words. Then quiz me on them with 5 exam-style questions, one at a time.\n\n`+noteText(d));return}
+ else if(dd.ndel){if(!armNote)armNote=true;else{const d=doc();if(d){S.nt[d.id]={id:d.id,t:Date.now(),del:true};save();push()}armNote=false;view=nback?nback.view:"notes";cur=nback?nback.cur:null;ncur=null;toast("Note deleted")}}
+ else if(dd.mkpin){const m=S.mk[dd.mkpin];if(m&&!m.del)pinNote(m.sub,m.topic,m.q+(m.a?"\nAnswer: "+m.a:"")+(m.note?"\nWhy I missed it: "+m.note:""),"Mistake","mistake");return}
  render()});
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
