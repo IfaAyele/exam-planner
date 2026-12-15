@@ -140,7 +140,7 @@ const TP=[
 ["Elasticity","Skip-if-short",7,2,["Stress, strain, Young’s modulus","Hooke’s law","Elastic vs plastic"]]];
 const YR={"Kinematics":[5,6],"Fluids":[5,4],"Vectors":[5,3],"Magnetism and induction":[4,6],"Work, energy, power":[4,4],"Heat":[4,4],"Rotation, circular motion, centre of mass":[4,3],"Dynamics, equilibrium, friction":[4,1],"Optics":[2,5],"Electrostatics":[2,4],"Simple machines":[3,3],"Semiconductors and electronics":[3,3],"Current electricity":[3,2],"Waves and sound":[3,2],"Forces of nature, nuclear, gravitation":[2,3],"Physics in society and technology":[2,3],"Momentum and impulse":[2,1],"Projectile motion":[2,1],"Elasticity":[0,2]};
 const ORD=Object.keys(YR);
-const order=()=>T.map((t,i)=>i).sort((a,b)=>ORD.indexOf(T[a][0])-ORD.indexOf(T[b][0]));
+const order=()=>Object.keys(T).map(Number).sort((a,b)=>ORD.indexOf(T[a][0])-ORD.indexOf(T[b][0]));
 const REP=["Projectile: R = 4H / tan θ","Gauge pressure = absolute − atmospheric","The strong nuclear force holds the nucleus together","Heat: energy moving because of a temperature difference","Strain = change in size ÷ original size"];
 const QB=[
 ["The magnetic field lines around a long straight current wire are","Circles around the wire","Parallel to the wire","Straight lines out of the wire"],
@@ -165,7 +165,7 @@ const QB=[
 let qz=null,weeks=2;
 const weak=()=>order().filter(i=>(S.q&&S.q[i]&&S.q[i][0])||r6Weak(i));
 function newQ(){const w=weak().filter(i=>!qz||i!==qz.i);let i=w.length&&Math.random()<.5?rnd(w):rnd(QB.map((_,k)=>k).filter(k=>!qz||k!==qz.i));qz={i,o:QB[i].slice(1).sort(()=>Math.random()-.5),p:null}}
-function study(){if(S.sub)return '<h1>🎯 Study</h1><div class="card">No quiz for this subject yet.</div><button class="btn" data-add="1">➕ Add material</button>';if(!qz)newQ();const q=QB[qz.i],w=weak(),o=order(),per=Math.ceil(o.length/weeks);
+function study(){if(!QB.some(()=>1))return '<h1>🎯 Study</h1><div class="card">No quiz for this subject yet.</div><button class="btn" data-add="1">➕ Add material</button>';if(!qz)newQ();const q=QB[qz.i],w=weak(),o=order(),per=Math.ceil(o.length/weeks);
  let h=`<h1>🎯 Study</h1><div class="card"><b>Quiz me</b><div style="margin:8px 0">${q[0]}</div>${qz.o.map((x,k)=>`<button class="topic" data-qa="${k}">${qz.p!==null&&x===q[1]?"✅ ":qz.p===k?"❌ ":""}${x}</button>`).join("")}<button class="btn" data-nq="1">Next question</button></div>
  <div class="card"><b>Weak topics</b><div class="mut">${w.length?"Tap one to revise it.":"None yet. Missed quiz topics show here."}</div>${w.map(i=>`<button class="topic" data-o="${i}">${EM[i]} ${TP[i][0]}</button>`).join("")}</div>
  <div class="card"><b>Study plan</b><div class="chips">${[2,4].map(n=>`<button class="chip ${weeks===n?"on":""}" data-wk="${n}">${n} weeks</button>`).join("")}</div>`;
@@ -206,35 +206,35 @@ function toast(m,ms){const t=$("toast");t.textContent=m;t.className="s";clearTim
 function copy(txt){const ok=()=>toast("Copied ✓");
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,()=>fb())}else fb();
  function fb(){const a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){toast("Press and hold to copy")}a.remove()}}
-const em=i=>S.sub?"":EM[i],key=(i,j)=>(S.sub?S.sub+"s":"")+i+"_"+j,cnt=i=>T[i][4].filter((_,j)=>S.done[key(i,j)]).length;
+const em=i=>EM[i],key=(i,j)=>(S.sub?S.sub+"s":"")+i+"_"+j,cnt=i=>T[i][4].filter((_,j)=>S.done[key(i,j)]).length;
 const total=()=>T.reduce((a,t)=>a+t[4].length,0),doneAll=()=>T.reduce((a,_,i)=>a+cnt(i),0);
 const tcls=t=>t.split("-")[0];
 const prompt=(i,c)=>P[S.style][1].replace(/\{T\}/g,c?T[i][0]+" — focus on: "+c:T[i][0]);
 function nextUp(){const n=order().find(i=>T[i][1]==="Must"&&cnt(i)<T[i][4].length);return n===undefined?-1:n}
-function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
+function render(){theme();T=TP;const a=$("app");let h="";
  if(view==="topics"&&cur===null){
   const p=total()?Math.round(100*doneAll()/total()):0,n=nextUp();
-  h+=`<header class="top"><h1>📚 Exam Planner</h1><div class="mut">${T.length?"Ranked from past papers":"Pick a subject"}</div></header>
+  h+=`<header class="top"><h1>📚 Exam Planner</h1><div class="mut">${order().length?"Ranked from past papers":"Pick a subject"}</div></header>
   <div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div><div id="hs"></div>${cdBanner()}`;
-  if(!T.length){h+=uploads(S.sub).length?'':'<div class="card"><b>🚧 Nothing here yet</b><div class="mut">Add your exams, notes or course outline and they will be grouped by topic.</div></div>';h+=library(S.sub)}
+  if(!order().length){h+=uploads(S.sub).length?'':'<div class="card"><b>🚧 Nothing here yet</b><div class="mut">Add your exams, notes or course outline and they will be grouped by topic.</div></div>';h+=library(S.sub)}
   else{
-   const go=(i,l)=>`<button class="topic" data-o="${i}"><span class="mut">${l}</span><br><b>${em(i)} ${e(T[i][0])}</b></button>`,l=!S.sub&&S.last&&TP[S.last[0]]?S.last[0]|0:-1;
-   h+=`<div class="duo" style="margin-bottom:10px"><button class="btn alt" data-ql="enter">⚡ Quick Learn</button><button class="btn alt" data-dr="enter">🧮 Calc drills</button></div><div class="duo" style="margin-bottom:10px"><button class="btn alt" data-r7="r7s">📄 Cheat sheet</button><button class="btn alt" data-r7="r7t">🎒 Exam-day tips</button></div><div class="duo">${l>=0?go(l,"▶️ Continue"):""}${n>=0&&n!==l?go(n,"⭐ Up next"):""}</div>
+   const go=(i,l)=>`<button class="topic" data-o="${i}"><span class="mut">${l}</span><br><b>${em(i)} ${e(T[i][0])}</b></button>`,l=hasD()&&S.last&&TP[S.last[0]]?S.last[0]|0:-1;
+   h+=`<div class="duo" style="margin-bottom:10px"><button class="btn alt" data-ql="enter">⚡ Quick Learn</button><button class="btn alt" data-dr="enter" ${S.sub?"hidden":""}>🧮 Calc drills</button></div><div class="duo" style="margin-bottom:10px"><button class="btn alt" data-r7="r7s">📄 Cheat sheet</button><button class="btn alt" data-r7="r7t">🎒 Exam-day tips</button></div><div class="duo">${l>=0?go(l,"▶️ Continue"):""}${n>=0&&n!==l?go(n,"⭐ Up next"):""}</div>
    ${addBtn}<h2 class="sec">Topics</h2><input type="text" id="sq" placeholder="🔍 Search topics or concepts" value="${e(sq)}">
-   <div class="seg">${["All","Must","Should","Skip-if-short"].map(x=>`<button class="chip ${tier===x?"on":""}" data-t="${x}">${x==="Skip-if-short"?"Skip":x} ${x==="All"?T.length:T.filter(t=>t[1]===x).length}</button>`).join("")}</div><div class="list">`;
+   <div class="seg">${["All","Must","Should","Skip-if-short"].map(x=>`<button class="chip ${tier===x?"on":""}" data-t="${x}">${x==="Skip-if-short"?"Skip":x} ${x==="All"?order().length:T.filter(t=>t[1]===x).length}</button>`).join("")}</div><div class="list">`;
    let found=0;
    order().forEach(i=>{const t=T[i];if(tier!=="All"&&t[1]!==tier)return;if(sq&&!(t[0]+" "+t[4].join(" ")+" "+upText(S.sub,t[0])).toLowerCase().includes(sq.toLowerCase()))return;const c=cnt(i),L=t[4].length;found++;
     h+=`<button class="topic" data-o="${i}"><div class="row"><span class="ic">${em(i)}</span><b class="sp">${e(t[0])}</b><span class="tag ${tcls(t[1])}">${t[1]==="Skip-if-short"?"Skip":t[1]}</span></div>
-    <div class="mut">2017: ${YR[t[0]][0]} questions, 2018 mock: ${YR[t[0]][1]}</div>
+    <div class="mut">${!S.sub&&YR[t[0]]?`2017: ${YR[t[0]][0]} questions, 2018 mock: ${YR[t[0]][1]}`:`${t[2]} practice questions`}</div>
     <div class="row"><div class="bar sp"><i style="width:${100*c/L}%"></i></div><span class="mut">${c}/${L}${countFor(S.sub,t[0])?" · 📎 "+countFor(S.sub,t[0]):""}${noteCount(S.sub,t[0])?" · 📝 "+noteCount(S.sub,t[0]):""}</span></div></button>`});
    h+=`</div>${found?"":'<div class="mut">No topics match. Try another word.</div>'}
-   ${library(0)}<h2 class="sec">Extras</h2><details class="card"><summary><b>🔁 Seen more than once</b></summary>${REP.map(r=>`<div style="margin-top:8px">${r}</div>`).join("")}</details>${S.fun?memeCard():""}`;
+   ${library(0)}<h2 class="sec">Extras</h2><details class="card" ${S.sub?"hidden":""}><summary><b>🔁 Seen more than once</b></summary>${REP.map(r=>`<div style="margin-top:8px">${r}</div>`).join("")}</details>${S.fun?memeCard():""}`;
   }
  }else if(view==="topics"){
   const t=T[cur],i=cur;
   h+=`<button class="chip" id="back">← All topics</button><h1 style="margin-top:12px">${em(i)} ${e(t[0])}</h1>
   <div class="row"><span class="tag ${tcls(t[1])}">${t[1]}</span><span class="mut">${t[2]} questions seen</span></div>
-  ${!S.sub?`<button class="btn" data-ql="enterc|${i}" style="width:100%;margin:8px 0">⚡ 1-minute card for this topic</button>`:""}<div class="card"><div class="mut" style="margin-bottom:6px">Prompt style for “Copy as prompt”</div>
+  ${hasD()?`<button class="btn" data-ql="enterc|${i}" style="width:100%;margin:8px 0">⚡ 1-minute card for this topic</button>`:""}<div class="card"><div class="mut" style="margin-bottom:6px">Prompt style for “Copy as prompt”</div>
   <select id="ps">${P.map((p,k)=>`<option value="${k}" ${k===S.style?"selected":""}>${p[0]}</option>`).join("")}</select>
   <div class="acts"><button class="btn" data-tp="1">Copy prompt for whole topic</button></div></div><div class="card">`;
   t[4].forEach((c,j)=>{const d=S.done[key(i,j)];
@@ -266,7 +266,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
  a.innerHTML=h;
  $("nav").innerHTML=[["topics","📚","Topics"],["plan","📅","Plan"],["study","🎯","Study"],["progress","📈","Progress"],["exams","🗂️","Exams"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="topics"&&(view==="ql"||view==="today"||view==="drill"))||(x[0]==="notes"&&view==="note")||(x[0]==="progress"&&(view==="mock"||view==="cards"))?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-v],[data-sub],[data-fun],[data-jk],[data-mm],[data-t],[data-o],[data-th],[data-pc],[data-cc],[data-cp],[data-tp],[data-qa],[data-nq],[data-wk],#back,#rs");if(!b)return;const d=b.dataset;
- if(d.qa!==undefined){if(qz.p!==null)return;qz.p=+d.qa;S.q=S.q||{};S.q[qz.i]=[qz.o[qz.p]===QB[qz.i][1]?0:1,Date.now()];save();push()}else if(d.nq)newQ();else if(d.wk){weeks=S.weeks=+d.wk;touch()}else if(d.v){view=d.v;cur=null}else if(d.sub!==undefined){S.sub=+d.sub;cur=null;sq="";touch()}else if(d.fun!==undefined){S.fun=d.fun==="1";touch()}else if(d.jk!==undefined){joke();return}else if(d.mm!==undefined){mi=(mi+1)%MM.length}else if(d.t)tier=d.t;else if(d.o!==undefined){view="topics";cur=+d.o;if(!S.sub){S.last=[cur,Date.now()];save();push()}scrollTo(0,0);if(S.fun&&Math.random()<.5)setTimeout(()=>toast(rnd(JK),4200),700)}else if(b.id==="back")cur=null;
+ if(d.qa!==undefined){if(qz.p!==null)return;qz.p=+d.qa;S.q=S.q||{};S.q[qz.i]=[qz.o[qz.p]===QB[qz.i][1]?0:1,Date.now()];save();push()}else if(d.nq)newQ();else if(d.wk){weeks=S.weeks=+d.wk;touch()}else if(d.v){view=d.v;cur=null}else if(d.sub!==undefined){S.sub=+d.sub;cur=null;sq="";touch()}else if(d.fun!==undefined){S.fun=d.fun==="1";touch()}else if(d.jk!==undefined){joke();return}else if(d.mm!==undefined){mi=(mi+1)%MM.length}else if(d.t)tier=d.t;else if(d.o!==undefined){view="topics";cur=+d.o;if(hasD()){S.last=[cur,Date.now()];save();push()}scrollTo(0,0);if(S.fun&&Math.random()<.5)setTimeout(()=>toast(rnd(JK),4200),700)}else if(b.id==="back")cur=null;
  else if(d.th){S.theme=d.th;touch()}
  else if(d.pc!==undefined){copy(P[d.pc][1].replace(/\{T\}/g,topicIn||"[your topic]"));return}
  else if(d.cc!==undefined){copy(T[cur][0]+": "+T[cur][4][d.cc]);return}
@@ -285,7 +285,7 @@ let ref=null,ready=false,busy=false,dirty=false,dl=null,status="Saved on this de
 function say(t){status=t;const x=$("st");if(x)x.textContent=t}
 function merge(d){let ch=false;const m=(d&&d.m)||{};for(const k in m){if(/^(\d+s)?\d+_\d+$/.test(k)&&typeof m[k]==="number"&&Math.abs(m[k])>Math.abs(S.m[k]||0)){S.m[k]=m[k];ch=true}}
  const l=d&&d.last;if(Array.isArray(l)&&Number.isInteger(l[0])&&TP[l[0]]&&l[1]>((S.last||[0,0])[1])){S.last=[l[0],l[1]];ch=true}
- const q=(d&&d.q)||{};for(const k in q){const v=q[k];if(QB[k]&&Array.isArray(v)&&v[1]>((S.q&&S.q[k])||[0,0])[1]){S.q=S.q||{};S.q[k]=[v[0]?1:0,v[1]];ch=true}}
+ const q=(d&&d.q)||{};for(const k in q){const v=q[k];if(/^\d{1,3}$/.test(k)&&Array.isArray(v)&&v[1]>((S.q&&S.q[k])||[0,0])[1]){S.q=S.q||{};S.q[k]=[v[0]?1:0,v[1]];ch=true}}
  const o=d&&d.set;if(o&&o.t>(S.st||0)){setPrefs(o);S.st=o.t;ch=true}
  const k=d&&d.sk;if(Array.isArray(k)&&Number.isInteger(k[0])&&k[1]>((S.sk||[0,0])[1])){S.sk=[k[0],k[1]];ch=true}
  const mk=d&&d.mk;if(mk&&typeof mk==="object")for(const id in mk){const u=cleanMk(mk[id]);if(u&&u.id===id&&u.t>(((S.mk||{})[id]||{}).t||0)){S.mk=S.mk||{};S.mk[id]=u;ch=true}}
@@ -302,10 +302,10 @@ async function cloud(){if(!window.claude||!claude.use)return;
  ref.onSnapshot(sn=>{if(sn.metadata.fromCache)return;const d=sn.exists?sn.data():null,ch=merge(d),first=!ready;ready=true;if(d&&d.setup){S.setup=1;save();closeWelcome()}
   const m=(d&&d.m)||{};if(first&&((S.setup&&!(d&&d.setup))||Object.keys(S.m).some(k=>m[k]!==S.m[k])||JSON.stringify((d&&d.q)||{})!==JSON.stringify(S.q||{})||(S.last&&(!d||!d.last||d.last[1]<S.last[1]))||(S.st||0)>((d&&d.set&&d.set.t)||0)||(S.sk&&(!d||!d.sk||d.sk[1]<S.sk[1]))))push();else say("☁️ Synced to your Claude account.");
   if(ch&&!(document.activeElement&&document.activeElement.type==="text"))render()},()=>say("⚠️ Cloud unavailable. Saved on this device."))}
-document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),pl:S.pl||{},r4:r4Out(),ql:S.ql||{},r6:S.r6||{},nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del),xm:Object.values(S.xm).filter(x=>!x.del),xres:S.xres||{}});
+document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),pl:S.pl||{},r4:r4Out(),ql:S.ql||{},r6:S.r6||{},nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del),xm:Object.values(S.xm).filter(x=>!x.del),xres:S.xres||{},pk:S.pk});
  if(dl){try{await dl.save({filename:"physics_backup.json",data})}catch(x){toast("Backup not saved")}}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="physics_backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast("Backup downloaded ✓")}});
 document.addEventListener("change",async ev=>{if((ev.target.id!=="im"&&ev.target.id!=="wim")||!ev.target.files[0])return;
- try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}if(d.pl&&typeof d.pl==="object")d.pl=freshPl(d.pl);if(d.r4&&typeof d.r4==="object")d.r4=freshR4(d.r4);merge(d);r6Import(d);if(d.xres&&typeof d.xres==="object")for(const k in d.xres){const v=d.xres[k];if(v&&Number.isInteger(v.s)&&Number.isInteger(v.n))S.xres[k]={s:v.s,n:v.n,t:Number(v.t)||0}}if(Array.isArray(d.xm))xMerge(d.xm.map(x=>({...x,t:Date.now(),del:false})));if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
+ try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}if(d.pl&&typeof d.pl==="object")d.pl=freshPl(d.pl);if(d.r4&&typeof d.r4==="object")d.r4=freshR4(d.r4);merge(d);r6Import(d);if(d.xres&&typeof d.xres==="object")for(const k in d.xres){const v=d.xres[k];if(v&&Number.isInteger(v.s)&&Number.isInteger(v.n))S.xres[k]={s:v.s,n:v.n,t:Number(v.t)||0}}if(d.pk&&typeof d.pk==="object")for(const k in d.pk)pMerge(k,{...d.pk[k],t:Date.now()});if(Array.isArray(d.xm))xMerge(d.xm.map(x=>({...x,t:Date.now(),del:false})));if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
 const still=()=>!S.fun||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function burst(x,y,n){if(still())return;for(let i=0;i<n;i++){const z=document.createElement("span"),a=Math.PI*2*i/n,r=30+Math.random()*40;z.className="zap";z.textContent="✦";z.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;document.body.appendChild(z);setTimeout(()=>z.remove(),650)}}
 for(let i=0;i<14;i++){const z=document.createElement("span");z.className="star";z.textContent="✦";z.style.cssText=`left:${Math.random()*96}vw;top:${Math.random()*92}vh;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*3}s`;document.body.appendChild(z)}
@@ -381,7 +381,7 @@ function topicUploads(sub,topic){const l=itemsFor(sub,topic);return l.length?`<d
 const addBtn=`<button class="btn" data-add="1" style="width:100%;margin:8px 0">➕ Add exams, notes or outlines</button>`;
 function library(sub){const ups=uploads(sub);let h=sub?addBtn:"";
  if(!ups.length)return h;
- const known=sub?[]:TP.map(t=>t[0].toLowerCase()),extra=new Map();
+ const known=sub!==!hasD()?[]:TP.map(t=>t[0].toLowerCase()),extra=new Map();
  ups.forEach(u=>u.groups.forEach(g=>{const k=g.topic.toLowerCase();if(!known.includes(k)&&!extra.has(k))extra.set(k,g.topic)}));
  if(extra.size){h+=`<h2 class="sec">${sub?"Topics from your uploads":"Extra topics from your uploads"}</h2>`;
   for(const name of extra.values())if(!sq||(name+" "+upText(sub,name)).toLowerCase().includes(sq.toLowerCase()))h+=`<details class="card"><summary><b>${e(name)}</b> <span class="mut">${countFor(sub,name)}</span></summary>${itemRows(name,sub,itemsFor(sub,name))}</details>`}
@@ -446,7 +446,7 @@ async function process(files,type){const sub=upSub,kind=upKind,j=job={busy:true,
   const parts=chunks(text);if(parts.length>MAXCHUNKS){j.notes.push("The text is very long, so the end was left out. Split the file to add the rest.");parts.length=MAXCHUNKS}
   const calls=parts.map(p=>({p}));for(let i=0;i<pics.length;i+=smpImages)calls.push({img:pics.slice(i,i+smpImages)});
   if(!calls.length)throw {say:"No readable content was found."};
-  const known=new Set([...(sub?[]:TP.map(t=>t[0])),...uploads(sub).flatMap(u=>u.groups.map(g=>g.topic))]);
+  const known=new Set([...(sub!==!hasD()?[]:TP.map(t=>t[0])),...uploads(sub).flatMap(u=>u.groups.map(g=>g.topic))]);
   for(let i=0;i<calls.length;i++){if(j.ctl.signal.aborted)break;step(j,`Claude is sorting part ${i+1} of ${calls.length}`);const c=calls[i],opt={signal:j.ctl.signal};if(c.img)opt.images=c.img;
    const r=await smp.json(ask(kind,sub,[...known])+(c.p?"\n\nMATERIAL:\n"+c.p:"\n\nThe material is in the attached page images, in order."),opt);
    for(const g of (r&&Array.isArray(r.groups)?r.groups:[])){got.push(g);const n=str(g&&g.topic,80);if(n)known.add(n)}}
@@ -462,7 +462,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
  else if(t.dataset.file&&t.files.length&&!(job&&job.busy))process([...t.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),t.dataset.file)});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-add],[data-home],[data-kind],[data-stop],[data-drop],[data-save],[data-del],[data-ui],[data-cprompt],[data-check]");if(!b)return;const d=b.dataset;
  if(d.ui){const [mode,id,topic,j]=d.ui.split("|"),u=S.up[id],g=u&&u.groups.find(g=>g.topic.toLowerCase()===topic.toLowerCase());if(!g)return;const it=g.items[+j];if(mode==="n"){pinNote(u.sub,g.topic,it,KINDS[u.kind][1],u.kind);return}copy(mode==="c"?topic+": "+it:P[S.style][1].replace(/\{T\}/g,()=>topic+" — focus on: "+it));return}
- if(d.cprompt){const known=[...new Set([...(upSub?[]:TP.map(t=>t[0])),...uploads(upSub).flatMap(u=>u.groups.map(g=>g.topic))])];copy(ask(upKind,upSub,known)+"\n\nThe material is in the file I attached. Put your whole reply in one code block.");return}
+ if(d.cprompt){const known=[...new Set([...(upSub===!hasD()?TP.map(t=>t[0]):[]),...uploads(upSub).flatMap(u=>u.groups.map(g=>g.topic))])];copy(ask(upKind,upSub,known)+"\n\nThe material is in the file I attached. Put your whole reply in one code block.");return}
  if(d.check){readReply()}else if(d.add){view="add";cur=null;upSub=S.sub;scrollTo(0,0)}else if(d.home){view="topics";cur=null}else if(d.kind)upKind=d.kind;
  else if(d.stop){job.ctl.abort();job=null}else if(d.drop)job=null;
  else if(d.save){const u=job.result;S.up[u.id]=u;if(!save()){delete S.up[u.id];toast("This device is out of space. Delete an old upload.",3500);return}pushUp(u);job=null;upKind=null;view="topics";cur=null;if(S.sub!==u.sub){S.sub=u.sub;touch()}scrollTo(0,0);toast("Saved ✓")}
@@ -499,11 +499,13 @@ async function gpull(){let ch=false;const s=await gread("state.json");
  G.nt=G.nt||{};const nd=await gapi("GET","/contents/nt");
  if(Array.isArray(nd))for(const f of nd){const m=/^(k[a-z0-9]{1,8})\.json$/.exec(f.name);if(!m)continue;const id=m[1];if((G.nt[id]||{}).sha===f.sha)continue;
   const j=await gread("nt/"+f.name);if(!j||!j.data)continue;if(mergeNt([j.data]))ch=true;G.nt[id]={sha:f.sha,t:Number(j.data.t)||0}}
+ for(let k=1;k<SUBJ.length;k++){let j;try{j=await gread("pk/"+k+".json")}catch(x){if(x.status!==404)throw x}if(j){G["ps"+k]=j.sha;if(pMerge(k,j.data))ch=true}}
  G.xm=G.xm||{};const xd=await gapi("GET","/contents/ex");
  if(Array.isArray(xd))for(const f of xd){const id=f.name.replace(/\.json$/,"");if((G.xm[id]||{}).sha===f.sha)continue;
   const j=await gread("ex/"+f.name);if(!j||!j.data)continue;if(xMerge([j.data]))ch=true;G.xm[id]={sha:f.sha,t:Number(j.data.t)||0}}
  gsave();return ch}
 async function gpushAll(){
+ for(const k in S.pk){if((G["pt"+k]||0)===S.pk[k].t)continue;const res=await gput("pk/"+k+".json",S.pk[k],G["ps"+k]);G["ps"+k]=res.content.sha;G["pt"+k]=S.pk[k].t;gsave()}
  G.xm=G.xm||{};for(const x of Object.values(S.xm)){const r=G.xm[x.id];if(r&&r.t>=x.t)continue;const res=await gput("ex/"+x.id+".json",x,r&&r.sha);G.xm[x.id]={sha:res.content.sha,t:x.t};gsave()}
  for(const u of Object.values(S.up)){const r=G.up[u.id];if(r&&r.t>=u.t)continue;const res=await gput("up/"+u.id+".json",u,r&&r.sha);G.up[u.id]={sha:res.content.sha,t:u.t};gsave()}
  G.nt=G.nt||{};for(const n of Object.values(S.nt||{})){const r=G.nt[n.id];if(r&&r.t>=n.t)continue;const res=await gput("nt/"+n.id+".json",n,r&&r.sha);G.nt[n.id]={sha:res.content.sha,t:n.t};gsave()}
@@ -555,7 +557,7 @@ const selOf=()=>(S.qt&&S.qt[S.sub])||[];
 const inSel=n=>{const s=selOf();return !s.length||s.some(x=>x.toLowerCase()===String(n).toLowerCase())};
 function setSel(a){S.qt=S.qt||{};S.qt[S.sub]=a.slice(0,80);sc=null;touch()}
 function qTopics(){const seen=new Set(),out=[],add=n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(n)}};
- if(!S.sub)order().forEach(i=>add(TP[i][0]));uploads(S.sub).forEach(u=>u.groups.forEach(g=>add(g.topic)));mkList(S.sub).forEach(m=>add(m.topic));return out}
+ if(hasD())order().forEach(i=>add(TP[i][0]));uploads(S.sub).forEach(u=>u.groups.forEach(g=>add(g.topic)));mkList(S.sub).forEach(m=>add(m.topic));return out}
 const qPool=()=>QB.map((_,k)=>k).filter(k=>inSel(TP[k][0]));
 function upPool(){const out=[];uploads(S.sub).filter(u=>u.kind==="exam").forEach(u=>u.groups.forEach(g=>{if(!inSel(g.topic))return;
  g.items.forEach(it=>{const s=splitAns(it);out.push({id:hid(S.sub+"|"+g.topic.toLowerCase()+"|"+s.q),topic:g.topic,q:s.q,a:s.a})})}));
@@ -582,14 +584,14 @@ function mkBook(){const all=mkList(S.sub).sort((a,b)=>b.t-a.t),todo=all.filter(m
  ${shown.map(row).join("")}${todo.length>20?`<button class="btn alt" data-mkmore="1" style="margin-top:8px">${mkAll?"Show fewer":"Show all "+todo.length}</button>`:""}
  ${done.length?`<div style="margin-top:12px"><b>✅ Fixed</b></div>${(mkAll?done:done.slice(0,10)).map(row).join("")}`:""}</details>`}
 study=function(){
- if(S.sub&&pm==="mcq")pm=null;if(!pm)pm=S.sub?"up":"mcq";
+ if(!hasD()&&pm==="mcq")pm=null;if(!pm)pm=hasD()?"mcq":"up";
  const names=qTopics(),sel=selOf(),nM=mkList(S.sub).filter(m=>!m.fixed).length;
  let h=`<h1>🎯 Study</h1><div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>
  <details class="card" id="qpick" ${pickOpen?"open":""}><summary><b>🎛️ Topics to practise</b> <span class="mut">${sel.length?sel.length+" picked":"All topics"}</span></summary>
  <div class="mut" style="margin:8px 0">${sel.length?"Quiz, self-check, mistakes and the plan use only these.":"Nothing picked, so every topic is used. Tap topics to pick them."}</div>
- <div class="chips" style="flex-wrap:wrap"><button class="chip ${sel.length?"":"on"}" data-qs="all">All topics</button>${S.sub?"":'<button class="chip" data-qs="must">⭐ Must only</button><button class="chip" data-qs="weak">🎯 My weak topics</button>'}</div>
+ <div class="chips" style="flex-wrap:wrap"><button class="chip ${sel.length?"":"on"}" data-qs="all">All topics</button>${!hasD()?"":'<button class="chip" data-qs="must">⭐ Must only</button><button class="chip" data-qs="weak">🎯 My weak topics</button>'}</div>
  <div class="chips" style="flex-wrap:wrap">${names.length?names.map((n,k)=>`<button class="chip ${sel.some(x=>x.toLowerCase()===n.toLowerCase())?"on":""}" data-qt="${k}">${e(n)}</button>`).join(""):'<span class="mut">Topics appear here after you add material.</span>'}</div></details>
- <div class="card"><b>Practice</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${S.sub?"":`<button class="chip ${pm==="mcq"?"on":""}" data-pm="mcq">🧩 Multiple choice</button>`}<button class="chip ${pm==="up"?"on":""}" data-pm="up">🗂️ My exam questions</button><button class="chip ${pm==="mk"?"on":""}" data-pm="mk">📓 My mistakes ${nM}</button></div>`;
+ <div class="card"><b>Practice</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${!hasD()?"":`<button class="chip ${pm==="mcq"?"on":""}" data-pm="mcq">🧩 Multiple choice</button>`}<button class="chip ${pm==="up"?"on":""}" data-pm="up">🗂️ My exam questions</button><button class="chip ${pm==="mk"?"on":""}" data-pm="mk">📓 My mistakes ${nM}</button></div>`;
  if(pm==="mcq"){const pool=qPool();if(pool.length&&(!qz||!pool.includes(qz.i)))newQ();
   if(!pool.length)h+='<div class="mut" style="margin-top:8px">No built-in questions for the topics you picked. Try “My exam questions”.</div>';
   else{const q=QB[qz.i],mine=qz.p!==null&&qz.mk&&pend&&pend.id===qz.mk;
@@ -607,7 +609,7 @@ study=function(){
     else if(sc.res==="no")h+=noteBox("Why did you miss it? (optional)")+'<div class="acts"><button class="btn" data-scnext="1">Save &amp; next</button></div>';
     else h+=`<div style="margin-top:12px">🎉 ${pm==="mk"?"Moved to Fixed.":"Nice!"}</div><div class="acts"><button class="btn" data-scnext="1">Next question</button></div>`}}}
  h+="</div>"+mkBook();
- if(!S.sub){const w=weak();h+=`<div class="card"><b>Weak topics</b><div class="mut">${w.length?"Tap one to revise it.":"None yet. Missed quiz topics show here."}</div>${w.map(i=>`<button class="topic" data-o="${i}">${EM[i]} ${TP[i][0]}</button>`).join("")}</div>`;
+ if(hasD()){const w=weak();h+=`<div class="card"><b>Weak topics</b><div class="mut">${w.length?"Tap one to revise it.":"None yet. Missed quiz topics show here."}</div>${w.map(i=>`<button class="topic" data-o="${i}">${EM[i]} ${TP[i][0]}</button>`).join("")}</div>`;
   const o=order().filter(i=>inSel(TP[i][0])),per=Math.max(1,Math.ceil(o.length/weeks));
   h+=`<div class="card"><b>Study plan</b><div class="mut">${sel.length?"Only your picked topics.":"All topics, ranked from past papers."}</div><div class="chips">${[2,4].map(n=>`<button class="chip ${weeks===n?"on":""}" data-wk="${n}">${n} weeks</button>`).join("")}</div>${o.length?"":'<div class="mut">No Physics topics picked.</div>'}`;
   for(let n=0;n<weeks;n++){const part=o.slice(n*per,(n+1)*per);if(part.length)h+=`<div style="margin-top:10px"><b>Week ${n+1}</b></div>${part.map(i=>`<div>${cnt(i)===TP[i][4].length?"✅":EM[i]} ${TP[i][0]}</div>`).join("")}`}
@@ -740,7 +742,7 @@ function freshPl(p){const n=Date.now(),o={...p};
  for(const f of ["rest","goal"])if(Array.isArray(p[f]))o[f]=[p[f][0],n];return o}
 // learning plan: how many new concepts today
 function learnPlan(){const t0=todayN(),x=exN(),all=[];
- if(!S.sub)order().filter(i=>inSel(TP[i][0])).forEach(i=>TP[i][4].forEach((c,j)=>all.push({i,j,c,k:key(i,j)})));
+ if(hasD())order().filter(i=>inSel(TP[i][0])).forEach(i=>TP[i][4].forEach((c,j)=>all.push({i,j,c,k:key(i,j)})));
  const doneT=all.filter(a=>S.m[a.k]>0&&dayOf(S.m[a.k])===t0),left=all.filter(a=>!(S.m[a.k]>0)),rest=S.pl.rest?S.pl.rest[0]:-1,restToday=rest>=0&&wdayN(t0)===rest;
  let phase="learn",days=null,per=S.pl.goal?S.pl.goal[0]:5,learnDays=null;
  if(x!==null){days=x-t0;if(days<0)phase="past";else if(days===0)phase="exam";else if(days<=REV)phase="revise";
@@ -750,7 +752,7 @@ function learnPlan(){const t0=todayN(),x=exN(),all=[];
 // spaced review
 function dueAfter(ns){const t0=todayN(),x=exN();let n=t0+IV[Math.min(ns,5)];if(x!==null&&x-1>t0)n=Math.min(n,x-1);return n}
 function rvItems(){const out=[],get=(id,def)=>{const r=S.pl.rv[id];return r?{stage:r[0],due:r[1]}:{stage:0,due:def}};
- if(!S.sub)TP.forEach((t,i)=>t[4].forEach((c,j)=>{const k=key(i,j);if(S.m[k]>0)out.push({id:k,kind:"c",i,j,topic:t[0],text:c,...get(k,dayOf(S.m[k])+1)})}));
+ if(hasD())TP.forEach((t,i)=>t[4].forEach((c,j)=>{const k=key(i,j);if(S.m[k]>0)out.push({id:k,kind:"c",i,j,topic:t[0],text:c,...get(k,dayOf(S.m[k])+1)})}));
  mkList(S.sub).filter(m=>!m.fixed).forEach(m=>out.push({id:m.id,kind:"m",topic:m.topic,text:m.q,a:m.a,note:m.note,...get(m.id,dayOf(m.t)+1)}));
  return out.sort((a,b)=>a.due-b.due)}
 const rvDue=()=>rvItems().filter(x=>x.due<=todayN());
@@ -817,12 +819,12 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-p3]");if
  else if(a==="rvcp"&&rs&&!rs.fin){const it=rvItems().find(z=>z.id===rs.q[rs.n]);if(it)copy(it.kind==="c"?prompt(it.i,it.text):askPrompt(S.sub,it.topic,it.text,it.a,it.note));return}
  else if(a==="exclr"){S.pl.ex[S.sub]=["",Date.now()];plSave()}
  else if(a==="goal"){const g=S.pl.goal?S.pl.goal[0]:5;S.pl.goal=[Math.max(1,Math.min(30,g+(+x)||g)),Date.now()];plSave()}
- else if(a==="go"){if(x==="mk"){view="study";pm="mk";sc=null;mkOpen=true}else{view="study";pm=S.sub?"up":"mcq";sc=null}scrollTo(0,0)}
+ else if(a==="go"){if(x==="mk"){view="study";pm="mk";sc=null;mkOpen=true}else{view="study";pm=!hasD()?"up":"mcq";sc=null}scrollTo(0,0)}
  render()});
 document.addEventListener("change",ev=>{const t=ev.target;
  if(t.id==="exd"){if(t.value===""||validIso(t.value)){S.pl.ex[S.sub]=[t.value,Date.now()];plSave();render()}return}
  if(t.id==="rest"){S.pl.rest=[+t.value,Date.now()];plSave();render();return}
- const p=t.dataset&&t.dataset.p3;if(!p||p.slice(0,5)!=="tick|")return;const k=p.slice(5);if(!/^\d+_\d+$/.test(k)||S.sub)return;
+ const p=t.dataset&&t.dataset.p3;if(!p||p.slice(0,5)!=="tick|")return;const k=p.slice(5);if(!/^(\d+s)?\d+_\d+$/.test(k)||!hasD())return;
  S.m[k]=t.checked?Date.now():-Date.now();apply();save();push();render();
  if(t.checked&&S.fun){const lp=learnPlan();if(lp.list.length&&lp.list.every(a=>S.m[a.k]>0)){confetti();toast("🏆 Today’s goal done!",3000)}else if(Math.random()<.4)toast(rnd(["🎉 Concept done!","💪 Nice one!","🔥 On fire!","🧠 Big brain!"]))}});
 
@@ -892,8 +894,8 @@ S.r4=S.r4&&typeof S.r4==="object"?S.r4:{};["min","mock","fc"].forEach(k=>{S.r4[k
 if(!/^d[a-z0-9]{3,10}$/.test(S.dev||"")){S.dev="d"+Math.random().toString(36).slice(2,8);save()}
 const r4Out=()=>({min:S.r4.min,mock:S.r4.mock,fc:S.r4.fc,goal:S.r4.goal||null,mpq:S.r4.mpq||null});
 function cleanMock(r){if(!r||typeof r!=="object"||!/^m[a-z0-9]{4,12}$/.test(r.id)||typeof r.t!=="number"||!Number.isInteger(r.n)||r.n<1||r.n>60||!Number.isInteger(r.s)||r.s<0||r.s>r.n)return null;
- const tp={};if(r.tp&&typeof r.tp==="object")for(const k in r.tp){const v=r.tp[k];if(/^\d{1,2}$/.test(k)&&+k<TP.length&&Array.isArray(v)&&Number.isInteger(v[0])&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<=60&&v[0]>=0&&v[0]<=v[1])tp[k]=[v[0],v[1]]}
- return {id:r.id,t:r.t,n:r.n,s:r.s,sec:Number.isInteger(r.sec)&&r.sec>=0&&r.sec<=36000?r.sec:0,tp,wr:(Array.isArray(r.wr)?r.wr:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<POOL.length).slice(0,60)}}
+ const tp={};if(r.tp&&typeof r.tp==="object")for(const k in r.tp){const v=r.tp[k];if(/^\d{1,3}$/.test(k)&&Array.isArray(v)&&Number.isInteger(v[0])&&Number.isInteger(v[1])&&v[1]>=0&&v[1]<=60&&v[0]>=0&&v[0]<=v[1])tp[k]=[v[0],v[1]]}
+ return {id:r.id,t:r.t,n:r.n,s:r.s,sec:Number.isInteger(r.sec)&&r.sec>=0&&r.sec<=36000?r.sec:0,tp,wr:(Array.isArray(r.wr)?r.wr:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<2000).slice(0,60)}}
 function mergeR4(p){if(!p||typeof p!=="object")return false;const L=S.r4;let ch=false;
  const mn=p.min;if(mn&&typeof mn==="object")for(const d in mn){if(!validIso(d)||!mn[d]||typeof mn[d]!=="object")continue;for(const v in mn[d]){const n=mn[d][v];if(/^d[a-z0-9]{3,10}$/.test(v)&&Number.isInteger(n)&&n>0&&n<=1440&&n>((L.min[d]||{})[v]||0)){L.min[d]=L.min[d]||{};L.min[d][v]=n;ch=true}}}
  const mk=p.mock;if(mk&&typeof mk==="object")for(const id in mk){const r=cleanMock(mk[id]);if(r&&r.id===id&&!L.mock[id]&&Object.keys(L.mock).length<80){L.mock[id]=r;ch=true}}
@@ -914,22 +916,22 @@ let tl=25,mN=60,mshow=false,fs=null,cf={src:"all",topic:""};
 function tmrDone(full){if(!S.tmr)return;const t=S.tmr,el=Math.min(t.len,Math.round((Math.min(Date.now(),t.end)-t.start)/60000));S.tmr=null;if(el>=1){addMin(el);actPlus()}save();push();
  if(full){toast("⏱️ Focus session done! +"+el+" min 🎉",4000);if(S.fun)confetti();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}else if(el>=1)toast("Saved "+el+" min",2000);else toast("Stopped. Under 1 minute, not counted.",2500)}
 // readiness (Physics)
-function readiness(){const acc={},ms=Object.values(S.r4.mock).sort((a,b)=>b.t-a.t).slice(0,3);
+function readiness(){const acc={},ms=mineM().sort((a,b)=>b.t-a.t).slice(0,3);
  ms.forEach(m=>{for(const k in m.tp){acc[k]=acc[k]||[0,0];acc[k][0]+=m.tp[k][0];acc[k][1]+=m.tp[k][1]}});
  for(const k in (S.q||{})){const v=S.q[k];if(TP[k]&&Array.isArray(v)){acc[k]=acc[k]||[0,0];acc[k][1]++;if(!v[0])acc[k][0]++}}
  r6Acc(acc);const due=new Set(rvDue().map(x=>x.id));
  return TP.map((t,i)=>{const L=t[4].length,a=acc[i]&&acc[i][1]?acc[i][0]/acc[i][1]:null;let ticked=0,over=0;t[4].forEach((c,j)=>{const k=key(i,j);if(S.m[k]>0){ticked++;if(due.has(k))over++}});
   let s=.4*cnt(i)/L,w=.4;if(a!==null){s+=.45*a;w+=.45}if(ticked){s+=.15*(1-over/ticked);w+=.15}
-  return {i,name:t[0],tier:t[1],pct:Math.round(100*s/w),done:cnt(i),L,acc:a,n:acc[i]?acc[i][1]:0}})}
+  return {i,name:t[0],tier:t[1],pct:Math.round(100*s/w),done:cnt(i),L,acc:a,n:acc[i]?acc[i][1]:0}}).filter(Boolean)}
 function minChart(){const t0=todayN(),goal=S.r4.goal?S.r4.goal[0]:60,days=[];for(let k=6;k>=0;k--){const n=t0-k;days.push({n,m:minsOn(nIso(n))})}
  const mx=Math.max(goal,...days.map(d=>d.m),1),W=300,bw=28,gap=(W-7*bw)/8,gy=80-70*goal/mx;
  let s=`<svg viewBox="0 0 ${W} 104" width="100%" role="img" aria-label="Minutes studied, last 7 days"><line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
  days.forEach((d,k)=>{const x=gap+k*(bw+gap),h=70*d.m/mx;s+=`<rect x="${x}" y="${80-h}" width="${bw}" height="${Math.max(h,d.m?2:0)}" rx="5" fill="${d.m>=goal?"var(--ok)":"var(--acc)"}"/><text x="${x+bw/2}" y="${76-h}" text-anchor="middle" font-size="10" fill="var(--ink)">${d.m||""}</text><text x="${x+bw/2}" y="98" text-anchor="middle" font-size="10" fill="var(--mut)">${"SMTWTFS"[wdayN(d.n)]}</text>`});
  return {svg:s+"</svg>",week:days.reduce((a,d)=>a+d.m,0)}}
-function mockSpark(){const ms=Object.values(S.r4.mock).sort((a,b)=>a.t-b.t).slice(-10);if(ms.length<2)return "";const W=300,pts=ms.map((m,k)=>[10+k*(W-20)/(ms.length-1),70-60*m.s/m.n,Math.round(100*m.s/m.n)]);
+function mockSpark(){const ms=mineM().sort((a,b)=>a.t-b.t).slice(-10);if(ms.length<2)return "";const W=300,pts=ms.map((m,k)=>[10+k*(W-20)/(ms.length-1),70-60*m.s/m.n,Math.round(100*m.s/m.n)]);
  return `<svg viewBox="0 0 ${W} 90" width="100%" role="img" aria-label="Mock exam scores"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map(p=>p[0]+","+p[1]).join(" ")}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--acc)"/><text x="${p[0]}" y="${p[1]-8}" text-anchor="middle" font-size="10" fill="var(--ink)">${p[2]}</text>`).join("")}</svg>`}
 function progView(){let h=`<h1>📈 Progress</h1><div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>`;
- if(!S.sub){const R=readiness(),tw=R.reduce((a,r)=>a+tierW(r.tier),0),all=Math.round(R.reduce((a,r)=>a+tierW(r.tier)*r.pct,0)/tw),ms=Object.values(S.r4.mock).sort((a,b)=>b.t-a.t),avg=ms.length?Math.round(100*ms.slice(0,3).reduce((a,m)=>a+m.s/m.n,0)/Math.min(3,ms.length)):null;
+ if(hasD()){const R=readiness(),tw=R.reduce((a,r)=>a+tierW(r.tier),0),all=Math.round(R.reduce((a,r)=>a+tierW(r.tier)*r.pct,0)/tw),ms=mineM().sort((a,b)=>b.t-a.t),avg=ms.length?Math.round(100*ms.slice(0,3).reduce((a,m)=>a+m.s/m.n,0)/Math.min(3,ms.length)):null;
   const weak=[...R].sort((a,b)=>(a.pct-b.pct)||(tierW(b.tier)-tierW(a.tier))).filter(r=>r.tier!=="Skip-if-short").slice(0,3);
   h+=`<div class="card"><b>🎯 Readiness</b><div class="row" style="margin:8px 0"><div style="font-size:34px;font-weight:800">${all}%</div><div class="sp"><div><b>${lbl(all)}</b></div><div class="mut">${avg===null?"No mock exam yet":"Mock average (last 3): "+avg+"%"}</div></div></div>${bar(all)}
   <div class="mut" style="margin:8px 0">Mix of concepts studied, quiz and mock accuracy, and reviews kept up. Must topics count most. It shows your coverage, not a prediction of your grade.</div>
@@ -955,7 +957,7 @@ function mockFinish(){const r=S.mockrun;if(!r||!r.go)return;let s=0;const tp={},
  if(c)S.r4.mock[r.id]=c;S.mockres={...rec,items};S.mockrun=null;mshow=true;actPlus();if(Math.round(sec/60)>=1)addMin(Math.min(Math.round(sec/60),600));save();push()}
 const askMock=(p)=>askPrompt(0,TP[p.t][0],p.q+"\nOptions: "+p.o.join(" / "),p.c,"");
 function mockView(){let h=`<button class="chip" data-p4="go|progress">← Progress</button><h1 style="margin-top:12px">📝 Mock exam</h1>`;
- if(S.sub)return h+`<div class="card"><div class="mut">The mock exam has Physics questions only for now. Switch to Physics.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(!POOL.length)return h+`<div class="card"><div class="mut">No questions for this subject yet. Add topics under Study.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
  const r=S.mockrun;
  if(r&&r.go){const n=r.ids.length,i=r.i,p=POOL[r.ids[i]],ans=r.a.filter(x=>x>=0).length,left=r.end-Date.now();
   h+=`<div class="row"><b>Question ${i+1} / ${n}</b><span class="sp"></span><b id="mt" style="font-size:20px;${left<300000?"color:var(--must)":""}">${fmt(Math.max(0,left))}</b></div><div class="bar" style="margin:8px 0"><i style="width:${100*ans/n}%"></i></div><div class="mut">${ans} of ${n} answered</div>
@@ -977,7 +979,7 @@ function mockView(){let h=`<button class="chip" data-p4="go|progress">← Progre
 // flashcards and formula sheet
 function cardList(){const out=[],seen=new Set(),add=(topic,f,b,src,kind)=>{const id=hid("f|"+S.sub+"|"+f+"|"+b);if(seen.has(id))return;seen.add(id);const r=S.r4.fc[id];out.push({id,topic,f,b,src,kind,stage:r?r[0]:0,due:r?r[1]:todayN(),isNew:!r})};
  Object.values(S.nt||{}).filter(d=>!d.del&&d.sub===S.sub).forEach(d=>d.blocks.forEach(b=>{if(b.type==="def"&&b.term&&b.text)add(d.topic,b.term,b.text,"notes","def");else if(b.type==="formula"&&b.text)add(d.topic,b.what||"Formula for "+d.topic,b.text,"notes","formula")}));
- if(!S.sub)FM.forEach(m=>add(TP[m[0]][0],m[1],m[2],"starter","formula"));return out}
+ if(hasD())FM.forEach(m=>add(TP[m[0]][0],m[1],m[2],"starter","formula"));return out}
 const cardsF=()=>cardList().filter(c=>(cf.src==="all"||c.src===cf.src)&&(!cf.topic||c.topic===cf.topic));
 function addFormula(c){const d=ntGet(S.sub,c.topic,true);if(!d)return;if(d.blocks.some(b=>b.type==="formula"&&b.text===c.b)){toast("Already in your notes",2000);return}
  if(d.blocks.length>=80){toast("This note is full (80 blocks).",3000);return}const b=newBlock("formula");b.text=c.b;b.what=c.f;b.pin=true;b.src="Starter";b.o=c.b;d.blocks.push(b);touchNt(d);toast("📌 Saved to your "+c.topic+" notes",2200)}
@@ -988,12 +990,12 @@ function cardsView(){let h=`<button class="chip" data-p4="go|progress">← Progr
  if(fs&&fs.sub!==S.sub)fs=null;
  const all=cardList(),list=cardsF(),due=list.filter(c=>c.due<=todayN()).sort((a,b)=>a.due-b.due),topics=[...new Set(all.map(c=>c.topic))];
  if(fs&&!fs.fin){while(fs.n<fs.q.length&&!all.some(z=>z.id===fs.q[fs.n]))fs.n++;if(fs.n>=fs.q.length)fs.fin=true}
- h+=`<div class="chips">${[["all","All"],["notes","My notes"],...(S.sub?[]:[["starter","Starter formulas"]])].map(x=>`<button class="chip ${cf.src===x[0]?"on":""}" data-p4="fsrc|${x[0]}">${x[1]}</button>`).join("")}</div><select id="fct" ${TA}><option value="">All topics</option>${topics.map(t=>`<option ${cf.topic===t?"selected":""} value="${e(t)}">${e(t)}</option>`).join("")}</select>`;
+ h+=`<div class="chips">${[["all","All"],["notes","My notes"],...(FM.length?[["starter","Starter formulas"]]:[])].map(x=>`<button class="chip ${cf.src===x[0]?"on":""}" data-p4="fsrc|${x[0]}">${x[1]}</button>`).join("")}</div><select id="fct" ${TA}><option value="">All topics</option>${topics.map(t=>`<option ${cf.topic===t?"selected":""} value="${e(t)}">${e(t)}</option>`).join("")}</select>`;
  h+=`<div class="card"><b>Cards</b> <span class="mut">${list.length} total · ${due.length} due · ${list.filter(c=>c.isNew).length} new</span>`;
  if(fs&&fs.fin)h+=`<div style="margin:10px 0">✅ Done. You knew <b>${fs.ok}</b> of <b>${fs.q.length}</b>.</div><div class="acts">${due.length?`<button class="btn" data-p4="fcstart">More (${due.length} due)</button>`:""}<button class="btn alt" data-p4="fcstop">Close</button></div>`;
  else if(fs){const c=all.find(z=>z.id===fs.q[fs.n]);h+=`<div class="mut" style="margin:6px 0">Card ${fs.n+1} of ${fs.q.length} · ${e(c.topic)}</div><div style="font-size:18px;margin:8px 0;overflow-wrap:anywhere"><b>${e(c.f)}</b></div>`+(fs.rev?`<div style="background:var(--bg);border-radius:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px">${e(c.b)}</div><div class="acts"><button class="btn" data-p4="fcyes" style="background:var(--ok);color:#fff">✅ I knew it</button><button class="btn" data-p4="fcno" style="background:var(--must);color:#fff">❌ Forgot</button><button class="btn alt" data-p4="fcp">Copy as prompt</button></div>`:`<div class="mut">Recall it first, then tap Show.</div><div class="acts"><button class="btn" data-p4="fcshow">👁️ Show</button><button class="btn alt" data-p4="fcstop">Stop</button></div>`)}
  else h+=list.length?(due.length?`<div class="acts"><button class="btn" data-p4="fcstart">▶️ Start (${Math.min(15,due.length)})</button></div>`:`<div class="mut" style="margin-top:8px">Nothing due. Come back tomorrow.</div>`):`<div class="mut" style="margin-top:8px">No cards here. Add definition and formula blocks in Notes and they become cards.</div>`;
- h+=`<div class="mut" style="margin-top:8px">Cards come from definition and formula blocks in your Notes${S.sub?"":", plus a starter set of key Physics formulas"}. They come back after 1, 3, 7, 14 and 30 days.</div></div>`;
+ h+=`<div class="mut" style="margin-top:8px">Cards come from definition and formula blocks in your Notes${!hasD()?"":", plus a starter set of key Physics formulas"}. They come back after 1, 3, 7, 14 and 30 days.</div></div>`;
  const fl=list.filter(c=>c.kind==="formula"),groups={};fl.forEach(c=>{(groups[c.topic]=groups[c.topic]||[]).push(c)});
  h+=`<div class="card"><b>📋 Formula sheet</b> <span class="mut">${fl.length} formulas</span><div class="acts"><button class="btn alt" data-p4="fcopy">Copy sheet</button><button class="btn alt" data-p4="fprompt">Copy as prompt</button></div>`;
  const inNotes=new Set(Object.values(S.nt||{}).filter(d=>!d.del&&d.sub===S.sub).flatMap(d=>d.blocks.filter(b=>b.type==="formula").map(b=>d.topic+"|"+b.text)));
@@ -1135,7 +1137,7 @@ function qlPick(i){const ids=POOL.map((_,k)=>k).filter(k=>POOL[k].t===i);if(!ids
 const qlTag=i=>`<span class="tag ${tcls(TP[i][1])}">${TP[i][1]==="Skip-if-short"?"Skip":TP[i][1]}</span>`;
 function qlView(){
  const back=`<button class="chip" data-ql="home">← Topics</button>`;
- if(S.sub)return back+`<h1 style="margin-top:12px">⚡ Quick Learn</h1><div class="card"><div class="mut">Quick Learn cards are ready for Physics only. Switch to Physics.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(!hasD())return back+`<h1 style="margin-top:12px">⚡ Quick Learn</h1><div class="card"><div class="mut">Nothing here yet. Add this subject’s topics under Study.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
  if(qlCur!==null)return qlCard(qlCur);
  const o=order(),seen=o.filter(i=>S.ql[i]).length,nx=o.find(i=>!S.ql[i]),must=o.filter(i=>TP[i][1]==="Must");
  let h=back+`<h1 style="margin-top:12px">⚡ Quick Learn</h1><div class="mut">One short card per topic, about a minute each. ${seen} of ${o.length} seen.</div><span class="bar" style="display:block;margin:8px 0"><i style="width:${Math.round(100*seen/o.length)}%"></i></span>
@@ -1166,7 +1168,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ql]");if
  if(a!=="ans"&&a!=="nq")scrollTo(0,0);render()});
 // Instant "why": wrap render to add the reason under a quiz answer, and stop listening when leaving Quick Learn
 (function(){const _r=render;render=function(){if(view!=="ql"&&qlSpk)qlStop();_r();
- if(view==="study"&&!S.sub&&typeof qz!=="undefined"&&qz&&qz.p!==null&&QB[qz.i]&&!document.getElementById("whyq")){const bs=document.querySelectorAll("[data-qa]");
+ if(view==="study"&&hasD()&&typeof qz!=="undefined"&&qz&&qz.p!==null&&QB[qz.i]&&!document.getElementById("whyq")){const bs=document.querySelectorAll("[data-qa]");
   if(bs.length){const w=whyLine(QB[qz.i][0]);if(w){bs[bs.length-1].insertAdjacentHTML("afterend",w.replace('class="qlwhy"','id="whyq" class="qlwhy"'))}}}}})();
 
 // ---- Round 6: Today in 5 minutes, calculation drills, sure/guess tag ----
@@ -1177,8 +1179,8 @@ function r6Rec(t,ok,guess,did){const c=ok?(guess?1:2):0,a=S.r6.tp[t]=S.r6.tp[t]|
 const r6Score=i=>{const a=(S.r6.tp[i]||[]).slice(-6);return a.length?a.reduce((x,y)=>x+y,0)/(2*a.length):null};
 const r6Weak=i=>{const s=r6Score(i);return s!==null&&s<.7};
 function r6Acc(acc){for(const k in S.r6.tp){const a=S.r6.tp[k];if(TP[k]&&Array.isArray(a)&&a.length){acc[k]=acc[k]||[0,0];acc[k][0]+=a.reduce((x,y)=>x+y,0)/2;acc[k][1]+=a.length}}}
-function r6Import(d){try{if(d.ql&&typeof d.ql==="object")for(const k in d.ql)if(/^\d{1,2}$/.test(k)&&+k<TP.length&&typeof d.ql[k]==="number")S.ql[k]=Math.max(S.ql[k]||0,d.ql[k]);
- const r=d.r6;if(r&&typeof r==="object"){if(r.tp&&typeof r.tp==="object")for(const k in r.tp){const a=r.tp[k];if(/^\d{1,2}$/.test(k)&&+k<TP.length&&Array.isArray(a)&&a.length>((S.r6.tp[k]||[]).length)&&a.every(x=>x===0||x===1||x===2))S.r6.tp[k]=a.slice(-8)}
+function r6Import(d){try{if(d.ql&&typeof d.ql==="object")for(const k in d.ql)if(/^\d{1,3}$/.test(k)&&typeof d.ql[k]==="number")S.ql[k]=Math.max(S.ql[k]||0,d.ql[k]);
+ const r=d.r6;if(r&&typeof r==="object"){if(r.tp&&typeof r.tp==="object")for(const k in r.tp){const a=r.tp[k];if(/^\d{1,3}$/.test(k)&&Array.isArray(a)&&a.length>((S.r6.tp[k]||[]).length)&&a.every(x=>x===0||x===1||x===2))S.r6.tp[k]=a.slice(-8)}
   if(r.dr&&typeof r.dr==="object")for(const k in r.dr){const a=r.dr[k];if(/^[a-z]{2,5}\d{1,2}$/.test(k)&&Array.isArray(a)&&Number.isInteger(a[0])&&Number.isInteger(a[1])&&a[0]>=0&&a[1]>=a[0]&&a[1]<=9999&&a[1]>((S.r6.dr[k]||[0,0])[1]))S.r6.dr[k]=[a[0],a[1]]}}save()}catch(x){}}
 // ---------- calculation drills (new numbers every time) ----------
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
@@ -1214,7 +1216,7 @@ const DR=[
 {id:"sm2",t:16,n:"Lever advantage",g(){const [ea,la]=pk([[1.5,.5],[2,.5],[3,.5],[2,1],[1.8,.6]]),ma=ea/la;return mkD(16,"sm2",`A lever has an effort arm of ${ea} m and a load arm of ${la} m. What is its mechanical advantage?`,ma,"",[la/ea,ea-la,ea+la],`MA = effort arm / load arm = ${ea} / ${la} = ${nf(ma)}`)}},
 {id:"mg1",t:0,n:"Transformer",g(){const Vp=pk([10,20,110,220]),Np=pk([100,200]),Ns=pk([50,200,400,1000]),Vs=Vp*Ns/Np;return mkD(0,"mg1",`A transformer has ${Np} primary turns and ${Ns} secondary turns. With ${Vp} V on the primary, what is the secondary voltage?`,Vs,"V",[Vp*Np/Ns,Vp+Ns/Np,Vp*Ns],`Vs = Vp × Ns / Np = ${Vp} × ${Ns} / ${Np} = ${nf(Vs)} V`)}},
 {id:"mg2",t:0,n:"Force on a current wire",g(){const B=pk([.2,.5,2]),I=pk([2,5,10]),L=pk([.5,1,2]),F=B*I*L;return mkD(0,"mg2",`A ${L} m wire carries ${I} A at right angles to a ${B} T field. What force acts on it?`,F,"N",[B*I,B*I/L,B+I+L],`F = BIL = ${B} × ${I} × ${L} = ${nf(F)} N`)}}];
-const drTopics=()=>[...new Set(DR.map(d=>d.t))].sort((a,b)=>order().indexOf(a)-order().indexOf(b));
+const drTopics=()=>S.sub?[]:[...new Set(DR.map(d=>d.t))].sort((a,b)=>order().indexOf(a)-order().indexOf(b));
 // ---------- shared question card with Sure / Guess ----------
 const mcqItem=pi=>{const p=POOL[pi];return {t:p.t,id:null,q:p.q,o:p.o.slice().sort(()=>Math.random()-.5),c:p.c,why:whyOf(p.q),src:"mcq",sel:null,conf:null}};
 const drItem=(tid,t)=>{const l=DR.filter(d=>d.t===t&&(!tid||d.id===tid)),d=pk(l.length?l:DR);const it=d.g();it.sel=null;it.conf=null;return it};
@@ -1229,9 +1231,9 @@ function r6Resolve(cq){const ok=cq.o[cq.sel]===cq.c;cq.ok=ok;r6Rec(cq.t,ok,cq.co
 let td=null;
 function tdQs(n){const w=i=>{const t=TP[i][1];let x=t==="Must"?3:t==="Should"?2:.5;const s=r6Score(i);if(s!==null)x*=1+3*(1-s);if(S.q&&S.q[i]&&S.q[i][0])x*=2;if(!inSel(TP[i][0]))x*=.2;return x};
  const draw=pool=>{const tot=pool.reduce((a,i)=>a+w(i),0);let r=Math.random()*tot;for(const i of pool){r-=w(i);if(r<=0)return i}return pool[pool.length-1]};
- const all=TP.map((_,i)=>i),dT=draw(drTopics());let rest=all.filter(i=>i!==dT);const steps=[];
- for(let k=0;k<n-1;k++){const i=draw(rest);rest=rest.filter(x=>x!==i);const ids=POOL.map((_,j)=>j).filter(j=>POOL[j].t===i);steps.push({k:"q",pi:pk(ids)})}
- steps.push({k:"dr",t:dT});return steps}
+ const all=order().filter(i=>POOL.some(p=>p.t===i)),dT=drTopics().length?draw(drTopics()):undefined;let rest=all.filter(i=>i!==dT);const steps=[];
+ for(let k=0;k<(dT===undefined?n:n-1)&&rest.length;k++){const i=draw(rest);rest=rest.filter(x=>x!==i);const ids=POOL.map((_,j)=>j).filter(j=>POOL[j].t===i);steps.push({k:"q",pi:pk(ids)})}
+ if(dT!==undefined)steps.push({k:"dr",t:dT});return steps}
 function tdBuild(){const lp=learnPlan(),steps=[];rvDue().slice(0,3).forEach(x=>steps.push({k:"rv",id:x.id}));
  let nw=null;if(lp.phase==="learn"&&!lp.restToday)nw=lp.list.find(a=>!(S.m[a.k]>0));
  if(nw)steps.push({k:"new",i:nw.i,j:nw.j,key:nw.k});return steps.concat(tdQs(nw?3:4))}
@@ -1253,7 +1255,7 @@ function tdStep(s){const sec=(ttl,arr)=>`<div class="mut" style="margin-top:10px
  const last=td.n>=td.steps.length-1;
  return `<div class="card">${qcardHtml(s.cq)}${s.cq.conf!==null?`<div class="acts"><button class="btn" data-td="next">${last?"Finish ✔️":"Next →"}</button></div>`:""}</div>`}
 function todayView(){const back=`<button class="chip" data-td="home">← Topics</button>`;
- if(S.sub)return back+`<h1 style="margin-top:12px">▶️ Today in 5 minutes</h1><div class="card"><div class="mut">This works for Physics only for now.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(!hasD())return back+`<h1 style="margin-top:12px">▶️ Today in 5 minutes</h1><div class="card"><div class="mut">Nothing here yet. Add this subject’s topics under Study.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
  if(!td)tdStart();
  if(td.fin){const rv=td.steps.filter(s=>s.k==="rv"&&s.ok!==undefined),qs=td.steps.filter(s=>s.cq&&s.cq.conf!==null),nw=td.steps.find(s=>s.k==="new"&&s.done),shaky=[...new Set(qs.filter(s=>!s.cq.ok||s.cq.conf==="g").map(s=>s.cq.t))];
   return back+`<h1 style="margin-top:12px">🎉 Done for now</h1><div class="card"><div class="row"><span class="ic">🔥</span><b>${dayStreak()} day streak</b></div>
@@ -1268,7 +1270,7 @@ function todayView(){const back=`<button class="chip" data-td="home">← Topics<
 let dr={f:"all",cq:null,n:0,ok:0,st:0};
 function drNew(){const f=dr.f==="all"?null:+dr.f,pool=f===null?drTopics():[f],i=pk(pool);dr.cq=drItem(null,i)}
 function drillView(){const back=`<button class="chip" data-dr="home">← Topics</button>`;
- if(S.sub)return back+`<h1 style="margin-top:12px">🧮 Calculation drills</h1><div class="card"><div class="mut">Drills are for Physics only for now.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(!drTopics().length)return back+`<h1 style="margin-top:12px">🧮 Calculation drills</h1><div class="card"><div class="mut">Drills are for Physics only for now.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
  if(!dr.cq)drNew();
  let h=back+`<h1 style="margin-top:12px">🧮 Calculation drills</h1><div class="mut">New numbers every time. Pick the answer, then say how sure you are.</div>
  <select id="drf" style="margin:8px 0">${`<option value="all">All topics (${DR.length} formulas)</option>`}${drTopics().map(t=>`<option value="${t}" ${String(dr.f)===String(t)?"selected":""}>${EM[t]} ${e(TP[t][0])}</option>`).join("")}</select>
@@ -1301,7 +1303,7 @@ const r7Must=()=>order().filter(i=>TP[i][1]==="Must");
 function r7View(){const bar=`<div class="noprint"><button class="chip" data-r7="home">← Topics</button></div>`;
  if(view==="r7t")return bar+`<h1 style="margin-top:12px">🎒 Exam-day tips</h1>`+R7TIPS.map(([h,l])=>`<div class="card"><b>${h}</b>${l.map(x=>`<div style="margin-top:6px">• ${e(x)}</div>`).join("")}</div>`).join("");
  return bar+`<h1 style="margin-top:12px">📄 Must cheat sheet</h1><div class="acts noprint"><button class="btn" data-r7="print">🖨️ Print or save as PDF</button><button class="btn alt" data-r7="copy">Copy sheet</button></div><div id="r7s">`+r7Must().map(i=>{const c=QL[i];return `<section><b>${e(TP[i][0])}</b>${c.k.slice(0,3).map(x=>`<div>• ${e(x)}</div>`).join("")}<div class="f">${c.f.map(e).join(" &nbsp;|&nbsp; ")}</div><div>⚠️ ${e(c.t)}</div></section>`}).join("")+`</div>`}
-(function(){const _r=render;render=function(){if(view!=="r7s"&&view!=="r7t")return _r();if(qlSpk)qlStop();theme();T=S.sub?[]:TP;$("app").innerHTML=`<div class="wrap">${r7View()}</div>`}})();
+(function(){const _r=render;render=function(){if(view!=="r7s"&&view!=="r7t")return _r();if(qlSpk)qlStop();theme();T=TP;$("app").innerHTML=`<div class="wrap">${r7View()}</div>`}})();
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-r7]");if(!b)return;const a=b.dataset.r7;
  if(a==="print"){print();return}
  if(a==="copy"){const t=r7Must().map(i=>[TP[i][0],...QL[i].k.slice(0,3).map(x=>"- "+x),QL[i].f.join(" | "),"Trap: "+QL[i].t].join("\n")).join("\n\n");navigator.clipboard.writeText(t).then(()=>toast("Copied ✅",1800),()=>toast("Copy failed",1800));return}
@@ -1330,7 +1332,7 @@ function xParse(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||
  return qs.length?{qs,bad:raw.length-qs.length,info:d.exam||{}}:{err:"No usable questions found. Use the “Copy prompt” button, then paste the reply."}}
 function xPrompt(f){const sub=SUBJ[f.sub][0];return `I am attaching an Ethiopian ${sub} ${XK[f.kind].toLowerCase()} paper, year ${f.year}. Extract every multiple-choice question exactly as printed. Reply with ONLY one JSON code block in this shape:
 {"exam":{"kind":"${f.kind}","subject":"${sub}","year":${f.year}},"questions":[{"n":1,"q":"question text","o":["option A","option B","option C","option D"],"a":"B","why":"one short reason","topic":"topic name"}]}
-Rules: keep the original question numbers. Do not write the A/B/C/D letters inside the options. If the paper has no answer key, solve each question yourself; if you are not sure, or a figure you need is unreadable, set "a" to null. Describe any needed figure in words inside "q". Never invent questions.${f.sub===0?" For topic, use one of: "+TP.map(t=>t[0]).join("; ")+".":""} If there are too many questions for one reply, send 20 at a time and wait for me to say "continue".`}
+Rules: keep the original question numbers. Do not write the A/B/C/D letters inside the options. If the paper has no answer key, solve each question yourself; if you are not sure, or a figure you need is unreadable, set "a" to null. Describe any needed figure in words inside "q". Never invent questions.${topicNames(f.sub).length?" For topic, use one of: "+topicNames(f.sub).join("; ")+".":""} If there are too many questions for one reply, send 20 at a time and wait for me to say "continue".`}
 function xAddView(){const f=xv.add,r=f.res,old=S.xm[xId(f.kind,f.sub,f.year,f.name)],has=old&&!old.del?old.qs:[],j=r&&r.qs?xJoin(has,r.qs,f.rep):null;
  const opt=(v,l,c)=>`<option value="${v}" ${String(v)===String(c)?"selected":""}>${l}</option>`;
  let h=`<button class="chip" data-x="close">← Exams</button><h1 style="margin-top:12px">Add an exam</h1><div class="card"><b>1. Which exam?</b><div class="xf"><select data-xf="kind">${opt("final",XK.final,f.kind)}${opt("model",XK.model,f.kind)}</select><select data-xf="sub">${SUBJ.map((x,k)=>opt(k,x[0],f.sub)).join("")}</select><label>Year (E.C.) <input type="number" data-xf="year" value="${e(String(f.year))}"></label>${f.kind==="model"?`<input type="text" data-xf="name" placeholder="Source or school (optional)" value="${e(f.name)}">`:""}</div></div>
@@ -1395,8 +1397,8 @@ const UI_TABS=[["home","☀️","Today",["home","today"]],["topics","📚","Stud
 const UI_SUB={topics:[["topics","Topics"],["study","Quiz"],["notes","Notes"],["prompts","AI prompts"]],progress:[["progress","Progress"],["plan","Plan"]]};
 function homeView(){const x=exN(),d=x===null?null:x-todayN(),due=rvDue().length,r=S.xrun&&!S.xrun.done,l=S.last&&TP[S.last[0]];
  return `<h1>☀️ Today</h1><div class="mut">${SUBJ[S.sub][1]} ${e(SUBJ[S.sub][0])}</div><div class="duo" style="margin:12px 0">${[[d===null?"–":Math.max(0,d),"days to exam"],[dayStreak()+" 🔥","day streak"],[due,"reviews due"]].map(([n,t])=>`<div class="card" style="margin:0;text-align:center;padding:12px 4px"><div style="font-size:28px;font-weight:800">${n}</div><div class="mut">${t}</div></div>`).join("")}</div>
- ${S.sub?`<div class="card">The 5-minute session is ready for Physics only.<div class="acts"><button class="btn" data-sub="0">Switch to Physics</button></div></div>`:`<button class="btn" data-td="start" style="width:100%;font-size:20px;padding:20px">▶️ Today in 5 minutes</button>`}
- ${r?`<div class="card"><b>${e(S.xrun.title)} is unfinished</b><div class="acts"><button class="btn alt" data-ui="resume">Resume exam</button></div></div>`:""}${!S.sub&&l?`<button class="topic" data-o="${S.last[0]|0}"><span class="mut">Continue where you stopped</span><br><b>${EM[S.last[0]]} ${e(l[0])}</b></button>`:""}`}
+ ${!hasD()?`<div class="card">Nothing here yet. Add this subject’s topics under Study.<div class="acts"><button class="btn" data-sub="0">Switch to Physics</button></div></div>`:`<button class="btn" data-td="start" style="width:100%;font-size:20px;padding:20px">▶️ Today in 5 minutes</button>`}
+ ${r?`<div class="card"><b>${e(S.xrun.title)} is unfinished</b><div class="acts"><button class="btn alt" data-ui="resume">Resume exam</button></div></div>`:""}${hasD()&&l?`<button class="topic" data-o="${S.last[0]|0}"><span class="mut">Continue where you stopped</span><br><b>${EM[S.last[0]]} ${e(l[0])}</b></button>`:""}`}
 (function(){const _r=render;render=function(){_r();const a=$("app");
  if(view==="home"){theme();a.innerHTML=`<div class="wrap">${homeView()}</div>`}
  const tab=UI_TABS.find(t=>t[3].includes(view)),sub=tab&&UI_SUB[tab[0]],w=a.querySelector(".wrap")||a;
@@ -1405,6 +1407,44 @@ function homeView(){const x=exN(),d=x===null?null:x-todayN(),due=rvDue().length,
  let g=$("gear");if(!g){g=document.createElement("button");g.id="gear";g.className="noprint";g.dataset.v="settings";g.textContent="⚙️";g.setAttribute("aria-label","Settings");document.body.appendChild(g)}}})();
 document.addEventListener("click",ev=>{if(ev.target.closest('[data-ui="resume"]')){view="exams";xv.run=true;xv.add=xv.open=null;render()}});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// ---- Subject packs: every subject runs on the same features as Physics ----
+S.pk=S.pk&&typeof S.pk==="object"?S.pk:{};
+const PH={TP:TP.slice(),QL:QL.slice(),EM:EM.slice(),QB:QB.slice(),POOL:POOL.slice(),FM:FM.slice()},TIERS=["Must","Should","Skip-if-short"];
+const hasD=()=>Object.keys(TP).length>0,mineM=()=>Object.values(S.r4.mock).filter(m=>Object.keys(m.tp||{}).some(k=>(k/100|0)===S.sub));
+const topicNames=k=>k?((S.pk[k]||{}).topics||[]).map(t=>t.name):PH.TP.map(t=>t[0]);
+const pS=(v,n=300)=>String(v==null?"":v).trim().slice(0,n),pA=(v,n,m)=>Array.isArray(v)?v.map(x=>pS(x,m)).filter(Boolean).slice(0,n):[];
+function pTopic(r){if(!r||typeof r!=="object")return null;const name=pS(r.name,80),concepts=pA(r.concepts,30,200);if(!name||!concepts.length)return null;const c=r.card||{};
+ return{name,tier:TIERS.includes(r.tier)?r.tier:"Should",slot:Number.isInteger(r.slot)&&r.slot>=0&&r.slot<100?r.slot:null,concepts,card:{facts:pA(c.facts,6),formulas:pA(c.formulas,10,120),asked:pS(c.asked),trap:pS(c.trap)},
+ questions:(Array.isArray(r.questions)?r.questions:[]).map(q=>q&&{q:pS(q.q,600),correct:pS(q.correct),wrong:pA(q.wrong,3),why:pS(q.why)}).filter(q=>q&&q.q&&q.correct&&q.wrong.length).slice(0,60)}}
+function pJoin(old,neu){const out=old.map(t=>({...t,concepts:t.concepts.slice(),questions:t.questions.slice()}));
+ neu.forEach(n=>{const o=out.find(t=>t.name.toLowerCase()===n.name.toLowerCase());
+  if(o){o.tier=n.tier;n.concepts.forEach(c=>{if(!o.concepts.includes(c)&&o.concepts.length<30)o.concepts.push(c)});if(n.card.facts.length)o.card=n.card;n.questions.forEach(q=>{if(!o.questions.some(x=>x.q===q.q)&&o.questions.length<60)o.questions.push(q)})}
+  else if(out.length<100){const used=new Set(out.map(t=>t.slot));let k=n.slot;if(k===null||used.has(k)){k=0;while(used.has(k))k++}out.push({...n,slot:k})}});return out}
+function pMerge(sub,d){sub=+sub;if(!(sub>0&&sub<SUBJ.length)||!d||!Array.isArray(d.topics))return false;const c=S.pk[sub]||{t:0,topics:[]},t=Number(d.t)||0,inc=d.topics.map(pTopic).filter(Boolean),
+ topics=t>c.t?pJoin(c.topics,inc):pJoin(inc,c.topics);const out={t:Math.max(t,c.t),topics};if(JSON.stringify(out)===JSON.stringify(c))return false;
+ if(JSON.stringify(topics)!==JSON.stringify(inc))out.t=Date.now();S.pk[sub]=out;loaded=-1;save();return true}
+let loaded=0;
+function swap(){if(loaded===S.sub)return;const first=loaded===-1;loaded=S.sub;[TP,QL,EM,QB,POOL,FM].forEach(a=>a.length=0);
+ if(!S.sub){[["TP",TP],["QL",QL],["EM",EM],["QB",QB],["FM",FM]].forEach(([k,a])=>PH[k].forEach((v,i)=>a[i]=v));POOL.push(...PH.POOL)}
+ else((S.pk[S.sub]||{}).topics||[]).forEach(t=>{const i=S.sub*100+t.slot;TP[i]=[t.name,t.tier,t.questions.length,0,t.concepts];EM[i]="📘";QL[i]={k:t.card.facts.length?t.card.facts:t.concepts.slice(0,6),f:t.card.formulas,a:t.card.asked,t:t.card.trap};
+  t.card.formulas.forEach(f=>FM.push([i,f.split("=")[0].trim(),f]));
+  t.questions.forEach((q,n)=>{if(!n)QB[i]=[q.q,q.correct,...q.wrong];POOL.push({t:i,q:q.q,c:q.correct,o:[q.correct,...q.wrong]});if(q.why)QWHY.push([q.q,q.why])})});
+ if(!first){cur=null;td=null;qz=null;qlCur=null;qlQ=null;dr.cq=null;dr.f="all";S.mockres=null;pm=null}}
+const pf={text:"",res:null};
+function pPrompt(){const sub=SUBJ[S.sub][0];return `I am preparing for the Ethiopian national exam (ESSLCE) in ${sub}. I am attaching past papers, and maybe a textbook or course outline. Build a study pack from them. Reply with ONLY one JSON code block:
+{"subject":"${sub}","topics":[{"name":"Topic","tier":"Must","concepts":["short concept"],"card":{"facts":["3 to 6 must-know facts"],"formulas":["x = y"],"asked":"how past papers ask it","trap":"one common mistake"},"questions":[{"q":"question","correct":"right answer","wrong":["wrong","wrong","wrong"],"why":"one line"}]}]}
+Rules: tier is Must, Should or Skip-if-short, ranked by how often the topic appears in the attached papers (if I attached none, use Should for all). 4 to 8 concepts and 4 new multiple-choice questions per topic, written by you, not copied. Formulas only where the subject has them. Send 4 topics at a time and wait for me to say "continue".${topicNames(S.sub).length?" I already have these topics, reuse the exact names: "+topicNames(S.sub).join("; ")+".":""}`}
+function pParse(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");let d;try{d=JSON.parse(text.slice(a,b+1))}catch(x){return{err:"That JSON is missing or cut off. Ask Claude to send it again."}}
+ const topics=(Array.isArray(d.topics)?d.topics:[]).map(pTopic).filter(Boolean);if(!topics.length)return{err:"No topics with concepts found. Use the Copy prompt button first."};
+ if(d.subject&&String(d.subject).toLowerCase()!==SUBJ[S.sub][0].toLowerCase())return{err:`This pack is for ${pS(d.subject,30)}. Switch to that subject first.`};return{topics}}
+function pCard(){const r=pf.res;return `<details class="card" ${hasD()&&!r?"":"open"}><summary><b>📦 ${hasD()?"Add more":"Add"} ${SUBJ[S.sub][0]} topics</b></summary><div class="mut" style="margin-top:8px">1. Copy the prompt into Claude with your ${SUBJ[S.sub][0]} papers. 2. Paste the reply here.</div><div class="acts"><button class="btn" data-pk="prompt">Copy prompt</button></div><textarea id="pkt" data-xf rows="4" placeholder="Paste the JSON here">${e(pf.text)}</textarea><div class="acts"><button class="btn alt" data-pk="check">Check it</button>${r&&r.topics?`<button class="btn" data-pk="save">Save ${r.topics.length} topics, ${r.topics.reduce((a,t)=>a+t.questions.length,0)} questions</button>`:""}</div>${r&&r.err?`<div style="color:var(--must)">${e(r.err)}</div>`:""}</details>`}
+(function(){const _r=render;render=function(){const r=S.mockrun;if(view==="mock"&&r&&r.go){const p=r.sub;if(p!==undefined)S.sub=p}swap();if(S.mockrun&&S.mockrun.go&&S.mockrun.sub===undefined)S.mockrun.sub=S.sub;_r();
+ if(view==="topics"&&cur===null&&S.sub){const w=$("app").querySelector(".wrap")||$("app");w.insertAdjacentHTML("beforeend",pCard())}}})();
+document.addEventListener("input",ev=>{if(ev.target.id==="pkt"){pf.text=ev.target.value;pf.res=null}});
+document.addEventListener("click",ev=>{if(ev.target.closest("[data-sub]")){pf.text="";pf.res=null}const b=ev.target.closest("[data-pk]");if(!b)return;const a=b.dataset.pk;
+ if(a==="prompt"){copy(pPrompt());return}if(a==="check")pf.res=pParse(pf.text);else if(a==="save"&&pf.res&&pf.res.topics){pMerge(S.sub,{t:Date.now(),topics:pf.res.topics});pf.text="";pf.res=null;push();toast("Saved ✓",2200)}render()});
+loaded=0;if(S.sub)swap();
 
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
