@@ -105,6 +105,7 @@ body::after{background:radial-gradient(circle,var(--must),transparent 65%);top:a
 .ic{font-size:24px}
 @media(min-width:640px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav button{padding:8px 1px;font-size:11px}nav button b{font-size:19px}
+.qlr{margin-top:8px;overflow-wrap:anywhere;line-height:1.45}.qlf{font-weight:700;background:var(--bg);border-radius:10px;padding:8px 10px}.qlp{margin-top:6px}.qlwhy{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere}
 </style></head><body>
 <div class="wrap" id="app"></div><div id="toast"></div>
 <nav id="nav"></nav>
@@ -210,7 +211,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   if(!T.length){h+=uploads(S.sub).length?'':'<div class="card"><b>🚧 Nothing here yet</b><div class="mut">Add your exams, notes or course outline and they will be grouped by topic.</div></div>';h+=library(S.sub)}
   else{
    const go=(i,l)=>`<button class="topic" data-o="${i}"><span class="mut">${l}</span><br><b>${em(i)} ${e(T[i][0])}</b></button>`,l=!S.sub&&S.last&&TP[S.last[0]]?S.last[0]|0:-1;
-   h+=`<div class="duo">${l>=0?go(l,"▶️ Continue"):""}${n>=0&&n!==l?go(n,"⭐ Up next"):""}</div>
+   h+=`<button class="btn" data-ql="enter" style="width:100%;margin:0 0 10px">⚡ Quick Learn: 1-minute cards</button><div class="duo">${l>=0?go(l,"▶️ Continue"):""}${n>=0&&n!==l?go(n,"⭐ Up next"):""}</div>
    ${addBtn}<h2 class="sec">Topics</h2><input type="text" id="sq" placeholder="🔍 Search topics or concepts" value="${e(sq)}">
    <div class="seg">${["All","Must","Should","Skip-if-short"].map(x=>`<button class="chip ${tier===x?"on":""}" data-t="${x}">${x==="Skip-if-short"?"Skip":x} ${x==="All"?T.length:T.filter(t=>t[1]===x).length}</button>`).join("")}</div><div class="list">`;
    let found=0;
@@ -225,7 +226,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   const t=T[cur],i=cur;
   h+=`<button class="chip" id="back">← All topics</button><h1 style="margin-top:12px">${em(i)} ${e(t[0])}</h1>
   <div class="row"><span class="tag ${tcls(t[1])}">${t[1]}</span><span class="mut">${t[2]} questions seen</span></div>
-  <div class="card"><div class="mut" style="margin-bottom:6px">Prompt style for “Copy as prompt”</div>
+  ${!S.sub?`<button class="btn" data-ql="enterc|${i}" style="width:100%;margin:8px 0">⚡ 1-minute card for this topic</button>`:""}<div class="card"><div class="mut" style="margin-bottom:6px">Prompt style for “Copy as prompt”</div>
   <select id="ps">${P.map((p,k)=>`<option value="${k}" ${k===S.style?"selected":""}>${p[0]}</option>`).join("")}</select>
   <div class="acts"><button class="btn" data-tp="1">Copy prompt for whole topic</button></div></div><div class="card">`;
   t[4].forEach((c,j)=>{const d=S.done[key(i,j)];
@@ -240,6 +241,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
  }else if(view==="progress"){h+=progView();
  }else if(view==="mock"){h+=mockView();
  }else if(view==="cards"){h+=cardsView();
+ }else if(view==="ql"){h+=qlView();
  }else if(view==="study"){h+=study();
  }else if(view==="add"){h+=addView();
  }else if(view==="notes"){h+=notesHub();
@@ -252,7 +254,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   <div class="card mut">Rankings lean on the 2017 official paper, then the 2018 mock, with 2016 (partial) and 2004–2008 as support. Past papers show what is likely, not guaranteed.</div>`;
  }
  a.innerHTML=h;
- $("nav").innerHTML=[["topics","📚","Topics"],["plan","📅","Plan"],["study","🎯","Study"],["progress","📈","Progress"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="notes"&&view==="note")||(x[0]==="progress"&&(view==="mock"||view==="cards"))?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
+ $("nav").innerHTML=[["topics","📚","Topics"],["plan","📅","Plan"],["study","🎯","Study"],["progress","📈","Progress"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="topics"&&view==="ql")||(x[0]==="notes"&&view==="note")||(x[0]==="progress"&&(view==="mock"||view==="cards"))?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-v],[data-sub],[data-fun],[data-jk],[data-mm],[data-t],[data-o],[data-th],[data-pc],[data-cc],[data-cp],[data-tp],[data-qa],[data-nq],[data-wk],#back,#rs");if(!b)return;const d=b.dataset;
  if(d.qa!==undefined){if(qz.p!==null)return;qz.p=+d.qa;S.q=S.q||{};S.q[qz.i]=[qz.o[qz.p]===QB[qz.i][1]?0:1,Date.now()];save();push()}else if(d.nq)newQ();else if(d.wk){weeks=S.weeks=+d.wk;touch()}else if(d.v){view=d.v;cur=null}else if(d.sub!==undefined){S.sub=+d.sub;cur=null;sq="";touch()}else if(d.fun!==undefined){S.fun=d.fun==="1";touch()}else if(d.jk!==undefined){joke();return}else if(d.mm!==undefined){mi=(mi+1)%MM.length}else if(d.t)tier=d.t;else if(d.o!==undefined){view="topics";cur=+d.o;if(!S.sub){S.last=[cur,Date.now()];save();push()}scrollTo(0,0);if(S.fun&&Math.random()<.5)setTimeout(()=>toast(rnd(JK),4200),700)}else if(b.id==="back")cur=null;
  else if(d.th){S.theme=d.th;touch()}
@@ -951,7 +953,7 @@ function mockView(){let h=`<button class="chip" data-p4="go|progress">← Progre
   const tps=Object.keys(m.tp).map(k=>({k,r:m.tp[k][0],t:m.tp[k][1]})).sort((a,b)=>a.r/a.t-b.r/b.t);
   h+=`<div class="card" style="text-align:center"><div style="font-size:44px;font-weight:800">${m.s} / ${m.n}</div><div style="font-size:20px"><b>${pct}%</b> · ${lbl(pct)}</div><div class="mut">Time used: ${Math.floor(m.sec/60)} min ${m.sec%60} s</div>${bar(pct)}</div>
   <div class="card"><b>By topic</b>${tps.map(x=>{const q=Math.round(100*x.r/x.t);return `<div class="row" style="margin-top:10px"><span class="mut" style="width:42%;overflow-wrap:anywhere">${EM[x.k]} ${e(TP[x.k][0])}</span>${bar(q)}<b style="width:52px;text-align:right">${x.r}/${x.t}</b></div>`}).join("")}</div>
-  <div class="card"><b>❌ To review (${wrong.length})</b>${wrong.length?"":'<div style="margin-top:8px">🎉 Perfect score!</div>'}${wrong.map((x,k)=>{const p=POOL[x.pi];return `<div class="con"><div class="sp" style="min-width:0"><div class="mut">${e(TP[p.t][0])}</div><div style="margin:4px 0">${e(p.q)}</div><div class="mut">${x.sel===null?"Not answered":"Your answer: "+e(x.sel)+" ❌"}</div><div>✅ ${e(p.c)}</div><div class="acts"><button class="btn alt" data-p4="mcp|${x.pi}">Copy as prompt</button></div></div></div>`}).join("")}
+  <div class="card"><b>❌ To review (${wrong.length})</b>${wrong.length?"":'<div style="margin-top:8px">🎉 Perfect score!</div>'}${wrong.map((x,k)=>{const p=POOL[x.pi];return `<div class="con"><div class="sp" style="min-width:0"><div class="mut">${e(TP[p.t][0])}</div><div style="margin:4px 0">${e(p.q)}</div><div class="mut">${x.sel===null?"Not answered":"Your answer: "+e(x.sel)+" ❌"}</div><div>✅ ${e(p.c)}</div>${whyLine(p.q)}<div class="acts"><button class="btn alt" data-p4="mcp|${x.pi}">Copy as prompt</button></div></div></div>`}).join("")}
   ${wrong.length?'<div class="acts"><button class="btn" data-p4="mksave">📓 Save wrong answers to my mistakes</button></div>':""}</div>
   <div class="acts"><button class="btn" data-p4="mclose">Take another mock</button></div>`;return h}
  const mpq=(S.r4.mpq?S.r4.mpq[0]:15)/10,mins=Math.round(mN*mpq);
@@ -1017,6 +1019,141 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-p4]");if
 document.addEventListener("change",ev=>{if(ev.target.id==="fct"){cf.topic=ev.target.value;fs=null;render()}});
 setInterval(()=>{if(S.tmr){const l=S.tmr.end-Date.now(),x=$("tt");if(x)x.textContent=fmt(Math.max(0,l));if(l<=0){tmrDone(true);if(view==="progress")render()}}
  const r=S.mockrun;if(r&&r.go){const l=r.end-Date.now(),x=$("mt");if(x){x.textContent=fmt(Math.max(0,l));x.style.color=l<300000?"var(--must)":""}if(l<=0){mockFinish();if(view==="mock")render()}}},1000);
+
+// ---- Round 5: Quick Learn (1-minute cards, listen mode, instant "why") ----
+// Cards are written from the past-paper analysis and standard Grade 11-12 physics. Check against your textbook.
+const QL=[
+/*0 Magnetism*/{k:["The field around a long straight current wire forms circles around the wire (grip rule: thumb = current, fingers = field)","Force on a moving charge or a current wire is at right angles to both the field and the motion; it is zero when they are parallel","Parallel currents attract, opposite currents repel","Induced emf appears only while the magnetic flux CHANGES; Lenz’s law: the induced current opposes the change","Cutting a magnet in two gives two magnets, each with a north and a south pole","A transformer works on AC only; more secondary turns = step-up"],f:["B = μ₀ I / (2π r)","F = B I L sin θ","F = q v B sin θ","ε = −N ΔΦ/Δt, with Φ = B A cos θ","Vs / Vp = Ns / Np"],a:"Mostly calculations: field near a wire, induced emf from a changing area or field, transformer turns. Plus direction questions (which rule to use).",t:"A steady field through a steady loop gives ZERO emf. Check units: B in tesla, area in m²."},
+/*1 Heat*/{k:["Heat is energy moving because of a temperature difference; temperature tells how hot something is","During a phase change (melting, boiling) heat is absorbed but the temperature stays constant","Specific heat: heat per kg per °C. Heat capacity: heat for 1 °C of the whole body","Expansion: linear ΔL = α L₀ ΔT; area uses 2α; volume uses 3α","Heat flows by itself from hot to cold; conduction rate grows with area and temperature difference, falls with length"],f:["Q = m c ΔT","Q = m L (phase change)","ΔL = α L₀ ΔT","A = A₀ (1 + 2α ΔT)","Q / t = k A ΔT / L","PV = nRT"],a:"Multi-stage calorimetry (ice at −20 °C to water), expansion, conduction through joined rods, heat vs temperature definitions.",t:"Ice to water needs TWO terms: warming (m c ΔT) and melting (m L). Add every stage. Use kelvin only in gas laws."},
+/*2 Rotation*/{k:["Moment of inertia depends on the mass and its distance from the axis, NOT on angular speed","Torque = I × α, the rotational version of F = ma","A couple is two equal, opposite forces whose torques turn the same way","Centripetal force points to the centre; it is the net force, not an extra force","Angular momentum L = Iω stays constant when no outside torque acts","Centre of mass is the mass-weighted average of positions"],f:["τ = r F sin θ = I α","I = Σ m r²","F = m v² / r","v = ω r","L = I ω","x_cm = Σ m x / Σ m"],a:"Torque from I and α, moment of inertia of point masses, vertical-circle forces, centre of mass of 3 masses.",t:"In I = Σ m r², r is measured from the AXIS. If speed doubles, centripetal force becomes 4 times."},
+/*3 Fluids*/{k:["Liquid pressure depends on depth, density and g, not on the container shape","Gauge pressure = absolute − atmospheric; absolute = P₀ + ρgh","Buoyant force = weight of fluid displaced; apparent weight = weight in air − buoyant force","Continuity: narrow pipe means faster flow; flow rate = volume per time","Pascal: pressure on an enclosed fluid is passed on equally (hydraulic lift)","Capillary rise: h = 2T cos θ / (ρ g r)"],f:["P = ρ g h","P = P₀ + ρ g h","F_b = ρ_fluid V g","A₁ v₁ = A₂ v₂","F₁ / A₁ = F₂ / A₂","P + ½ρv² + ρgh = constant"],a:"Pressure at a depth, hydraulic lift areas, buoyancy and apparent weight, mercury barometer (76 cm), gauge vs absolute.",t:"Check whether the question wants gauge or absolute. Convert cm and cm² to m and m² before using ρgh."},
+/*4 Electrostatics*/{k:["Like charges repel, unlike charges attract","Coulomb force goes as 1/r²: double the distance and the force becomes one quarter","Electric field E = F / q, pointing away from a positive charge","Capacitors: in parallel they add; in series the reciprocals add","Charge is quantised: Q = n e"],f:["F = k q₁ q₂ / r²","E = k Q / r²","C = Q / V","U = ½ C V²","k = 9×10⁹ N·m²/C², e = 1.6×10⁻¹⁹ C"],a:"Field of a point charge, Coulomb force numbers, capacitor combinations, charge stored, definition of electric field.",t:"Capacitor rules are the OPPOSITE of resistor rules. Convert µF to F (×10⁻⁶)."},
+/*5 Waves*/{k:["v = f λ and T = 1/f","Sound is longitudinal and needs a medium; light is transverse","Sound is fastest in solids, slowest in gases, and faster when hotter","Diffraction is easiest to see through a narrow gap, about the size of the wavelength","Spring period T = 2π√(m/k); pendulum period T = 2π√(L/g), which does not depend on mass"],f:["v = f λ","T = 1 / f","v ≈ 331 + 0.6 T (T in °C)","T = 2π √(m / k)","T = 2π √(L / g)"],a:"Mostly concept: transverse vs longitudinal, speed of sound in different media, diffraction. Then simple v = fλ numbers.",t:"When a wave enters a new medium its frequency stays the same; speed and wavelength change."},
+/*6 Kinematics*/{k:["Distance is the total path (scalar); displacement is the straight-line change in position (vector)","Slope of a v–t graph = acceleration; area under it = displacement","Slope of an x–t graph = velocity","Free fall: acceleration is g downward all the time; velocity is zero at the top of a throw","The three equations work only for CONSTANT acceleration"],f:["v = u + a t","s = u t + ½ a t²","v² = u² + 2 a s","v_avg = Δx / Δt"],a:"Train or car numbers with the three equations, area of a v–t graph, vertical throws, distance vs displacement.",t:"Pick the equation by the missing quantity. Area below the axis counts as negative displacement. Use g = 10 or 9.8 as the question says."},
+/*7 Work energy power*/{k:["Work = F d cos θ; a force at right angles to motion does no work","Kinetic energy ½mv²: doubling speed makes it 4 times bigger","Mechanical energy = KE + PE, conserved when only gravity or springs act (no friction)","Spring energy ½kx²: doubling the stretch makes it 4 times bigger","Power = work ÷ time; 1 kW = 1000 W"],f:["W = F d cos θ","KE = ½ m v²","PE = m g h","P = W / t","PE_spring = ½ k x²"],a:"Conservation of energy for a thrown ball (speed at a height), spring energy scaling, crane power and time, sign of work.",t:"Work by gravity is positive on a falling object, negative on a rising one. Count friction loss only if the question says so."},
+/*8 Current electricity*/{k:["Ohm’s law: V = I R","Series: same current, resistances add. Parallel: same voltage, reciprocals add","Wire resistance R = ρL/A. Stretch a wire to double length and the area halves, so R becomes 4 times","Power P = V I = I² R = V² / R","Ammeter goes in series (tiny resistance); voltmeter goes in parallel (huge resistance)","Plastic insulates because its electrons are tightly bound"],f:["V = I R","R = ρ L / A","P = V I","Series: R = R₁ + R₂","Parallel: 1/R = 1/R₁ + 1/R₂"],a:"A circuit with a series part and a parallel block, a stretched wire (2017: 24 Ω), heater power, meter connections.",t:"Parallel resistance is always smaller than the smallest branch. Stretching keeps the volume the same: length ×2 means area ÷2, so R ×4."},
+/*9 Dynamics*/{k:["Newton 1: no net force means constant velocity (or rest). Newton 2: F = ma. Newton 3: action and reaction act on DIFFERENT bodies","Linear equilibrium: net force is zero. Rotational equilibrium: net torque is zero","Friction f = μN, opposite to motion; on a slope N = m g cos θ","Friction comes from the bumps of rough surfaces","Elevator: accelerating up feels heavier, accelerating down feels lighter"],f:["F = m a","f = μ N","W = m g","ΣF = 0 and Στ = 0 (equilibrium)"],a:"Block and friction numbers, F₁ − F₂ = ma, pulleys, ladder or beam equilibrium, definitions of Newton’s laws.",t:"Action and reaction never cancel because they act on different objects. Book on a table: the reaction to its weight is the book’s pull on Earth."},
+/*10 Vectors*/{k:["A vector has magnitude and direction (force, velocity, displacement); a scalar has magnitude only","Resultant of A and B lies between |A − B| and A + B; outside that range is impossible (4 m and 3 m can never give 12 m)","Dot product A·B = AB cos θ is a scalar and is zero for perpendicular vectors","Cross product |A × B| = AB sin θ is a vector and is zero for parallel vectors","Unit vector = vector ÷ its magnitude"],f:["|A| = √(Aₓ² + A_y²)","A·B = A B cos θ","|A × B| = A B sin θ","â = A / |A|","Perpendicular vectors: R = √(A² + B²)"],a:"Impossible resultant (2007 and 2017), unit vector, resultant of 2 to 3 forces, scalar product, collinear vectors.",t:"Dot gives a scalar, cross gives a vector. With i and j: multiply matching components only (i·i = 1, i·j = 0)."},
+/*11 Momentum*/{k:["Momentum p = m v is a vector","Impulse = F Δt = change in momentum, in the direction of that change","Momentum is conserved in every collision (no outside force); kinetic energy only in elastic ones","Perfectly inelastic: the objects stick together","Recoil: gun and bullet get equal and opposite momentum"],f:["p = m v","J = F Δt = Δp","m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂"],a:"Impulse on a bouncing or stopped ball, speed after a collision, average force.",t:"A ball that bounces back has Δp = m(v + u): the directions are opposite, so the sizes add. Watch the signs."},
+/*12 Optics*/{k:["Light entering glass from air slows down and bends TOWARDS the normal","Snell: n₁ sin θ₁ = n₂ sin θ₂. Critical angle only exists going from dense to less dense","Real images can be shown on a screen; virtual images cannot","A plane mirror gives a virtual, upright image the same size as the object","Lens: 1/f = 1/dₒ + 1/dᵢ and magnification m = −dᵢ/dₒ"],f:["n = c / v","n₁ sin θ₁ = n₂ sin θ₂","sin θc = 1 / n (glass to air)","1/f = 1/dₒ + 1/dᵢ","m = − dᵢ / dₒ"],a:"Critical angle and refractive index, real vs virtual images, lens equation, eye defects.",t:"Total internal reflection needs BOTH: light going from the denser to the less dense medium, and an angle bigger than the critical angle."},
+/*13 Forces of nature*/{k:["Four forces: strong nuclear (holds the nucleus together), electromagnetic, weak nuclear, gravity (the weakest)","Gravity keeps planets in orbit; the force goes as 1/r², so double the distance means one quarter","Kepler: orbits are ellipses; equal areas in equal times; T² is proportional to r³","Half-life is the time for half the nuclei to decay","Alpha is stopped by paper, beta by aluminium, gamma needs thick lead"],f:["F = G m₁ m₂ / r²","G = 6.67×10⁻¹¹ N·m²/kg²","N = N₀ (½)^(t / T½)"],a:"Which force holds the nucleus (2016 and the 2018 mock), gravity between two people, half-life, decay particles.",t:"Strong force is the strongest but acts only over tiny distances; gravity is the weakest but acts over huge ones."},
+/*14 Society*/{k:["Physics supports medicine: ultrasound uses sound waves, X-rays and radiotherapy use radiation","Infrared is used in thermal imaging and remote controls","Engineering uses forces, energy and material properties","Some questions ask for the odd one out: physics is not biology or medicine itself"],f:["No formulas. Learn each application with its physics idea."],a:"One or two easy concept questions: match an application to its physics, or find the odd one out.",t:"Read all four options. Easy marks are lost by rushing. Ultrasound is sound, not light and not X-rays."},
+/*15 Semiconductors*/{k:["P-type: doped with Group III atoms, majority carriers are holes. N-type: Group V, majority carriers are electrons","A diode conducts in forward bias only, after its cut-in voltage (about 0.7 V for silicon)","A half-wave rectifier passes only one half of each AC cycle","Resistance of a semiconductor falls as temperature rises"],f:["No calculations. Know the diode symbol and the shape of its I–V curve."],a:"Concept questions: doping type, diode I–V graph, rectifier action.",t:"Group III gives P-type, Group V gives N-type. Do not swap them."},
+/*16 Simple machines*/{k:["Mechanical advantage = load ÷ effort; for an ideal lever = effort arm ÷ load arm","Efficiency = useful work out ÷ work in × 100%, always below 100%","Lever class is named by what sits in the middle: fulcrum (1st), load (2nd), effort (3rd)","A longer inclined plane needs less force but more distance","A machine saves force or changes direction, never work"],f:["MA = load / effort","Efficiency = W_out / W_in × 100%","Ideal lever: MA = effort arm / load arm"],a:"Efficiency of a wheel and axle or machine, MA of an inclined plane, lever class.",t:"Third-class lever: effort is in the middle. Its MA is always less than 1."},
+/*17 Projectile*/{k:["Horizontal and vertical motions are independent","Horizontal acceleration is zero; vertical acceleration is g, even at the top","At the top the vertical velocity is zero but the horizontal velocity is not","30° and 60° give the same range; 45° gives the maximum","R = 4H / tan θ appeared in BOTH 2016 and 2017"],f:["R = u² sin 2θ / g","H = u² sin² θ / (2g)","T = 2 u sin θ / g","R = 4 H / tan θ"],a:"The derivation R = 4H/tan θ (the repeating question) and a ball launched horizontally from a cliff.",t:"Only the vertical VELOCITY is zero at the top. Acceleration is still g."},
+/*18 Elasticity*/{k:["Stress = force ÷ area; strain = change in length ÷ original length","Hooke’s law: extension is proportional to force, up to the elastic limit","Young’s modulus = stress ÷ strain","Beyond the elastic limit the material is plastic (it stays deformed)"],f:["σ = F / A","ε = ΔL / L","Y = σ / ε","F = k x"],a:"Rare, but the definition of tensile strain came up in 2016 and the 2018 mock.",t:"Strain is a ratio, so it has no unit. Do not mix up stress and strain."}];
+// One-line reason for every built-in question. Matched by the start of the question text.
+const QWHY=[
+["The magnetic field lines around","Field lines around a straight current form circles around the wire (grip rule)."],
+["While a pure liquid boils","The heat goes into changing phase, not into raising the temperature, so it stays constant."],
+["Torque equals moment","τ = I α, the rotational version of F = ma."],
+["Gauge pressure equals","A gauge reads the pressure above the atmosphere: absolute minus atmospheric."],
+["If the distance between two point charges","Coulomb force goes as 1/r². Distance ×2 makes the force ÷4."],
+["A wave has f = 50 Hz","v = f λ = 50 × 2 = 100 m/s."],
+["A car starts from rest","s = ½ a t² = ½ × 2 × 25 = 25 m."],
+["If speed doubles","KE = ½mv² goes as v², so 2² = 4 times."],
+["A 12 V battery","I = V / R = 12 / 4 = 3 A."],
+["An object in linear equilibrium","Equilibrium means net force is zero, so acceleration is zero. It can still move at constant velocity."],
+["Which cannot be the resultant","The resultant lies between 4 − 3 = 1 m and 4 + 3 = 7 m, so 12 m is impossible."],
+["Impulse equals the change","J = F Δt = Δp, the change in momentum."],
+["A real image","Real images form where actual light rays meet, so a screen can show them."],
+["Which force holds the nucleus","The strong nuclear force beats the repulsion between protons inside the nucleus."],
+["Which medical imaging method","Ultrasound uses high-frequency sound. X-rays and infrared are electromagnetic waves."],
+["Doping silicon","Group III atoms have 3 outer electrons, which leaves holes: P-type."],
+["In a third-order lever","Third-class lever: the effort sits between the fulcrum and the load."],
+["For a horizontally launched ball","No horizontal force acts, so horizontal acceleration is zero."],
+["Strain is","Strain = ΔL / L, a ratio with no unit. Stress is force ÷ area."],
+["The SI unit of magnetic field","B is measured in tesla. Weber is flux, henry is inductance, ohm is resistance."],
+["A wire moves across a magnetic field","ε = B L v sin θ is greatest when the motion is perpendicular to the field."],
+["A transformer has 100 primary turns","Vs = Vp × Ns / Np = 20 × 500 / 100 = 100 V."],
+["Heat needed to warm 2 kg","Q = m c ΔT = 2 × 4200 × 5 = 42 000 J."],
+["A 2 m rod with","ΔL = α L₀ ΔT = 1.2×10⁻⁵ × 2 × 50 = 1.2×10⁻³ m = 1.2 mm."],
+["Heat flows by itself from","Heat flows from hot to cold on its own; the other way needs outside work."],
+["A 10 N force acts at right angles","τ = r F = 0.3 × 10 = 3 N·m."],
+["A car moves on a circular curve","F = m v² / r. Speed ×2 makes the force ×4."],
+["The centre of mass of two equal masses","With equal masses the weighted average falls exactly midway."],
+["The pressure caused by a liquid column","P = ρ g h."],
+["An object sinks in a fluid","It sinks when its weight is greater than the buoyant force."],
+["Water flows through a pipe","Flow rate = A v = 0.02 × 3 = 0.06 m³/s."],
+["A ball is thrown straight up at 20","At the top v = 0, so t = u / g = 20 / 10 = 2 s."],
+["The slope of a velocity","Slope of v–t = Δv / Δt = acceleration. (The area is displacement.)"],
+["A car speeds up from 10 m/s","a = (30 − 10) / 5 = 4 m/s²."],
+["A 2 kg mass moves at 3 m/s","KE = ½ m v² = ½ × 2 × 9 = 9 J."],
+["A machine does 600 J","P = W / t = 600 / 30 = 20 W."],
+["A 5 kg object is lifted","PE = m g h = 5 × 10 × 4 = 200 J."],
+["A 4 kg object has a net force","a = F / m = 20 / 4 = 5 m/s²."],
+["A book rests on a table","Action and reaction act on different bodies: the book pulls the Earth up with the same force."],
+["A 10 kg block slides","f = μ N = μ m g = 0.3 × 10 × 10 = 30 N."],
+["The magnitude of the vector 3i","√(3² + 4²) = 5."],
+["The dot product of two perpendicular","A·B = A B cos 90° = 0."],
+["Two forces, 6 N and 8 N","At right angles: √(6² + 8²) = 10 N."],
+["Two like charges","Like charges repel; unlike charges attract."],
+["A 10 µF capacitor","Q = C V = 10 µF × 20 V = 200 µC."],
+["Sound waves in air are","Air particles vibrate along the direction the wave travels: longitudinal."],
+["A wave has a frequency of 5 Hz","T = 1 / f = 1 / 5 = 0.2 s."],
+["Two 6 Ω resistors in parallel","Equal resistors in parallel: 6 / 2 = 3 Ω."],
+["A 220 V heater","P = V I = 220 × 5 = 1100 W."],
+["A 2 kg ball at 5 m/s","F = Δp / Δt = (2 × 5) / 0.1 = 100 N."],
+["Light going from air into glass","In a denser medium light slows down and bends towards the normal."],
+["The image in a plane mirror","Plane mirror: virtual, upright, same size, as far behind the mirror as the object is in front."],
+["Which of these forces is the strongest","The strong nuclear force is the strongest; gravity is the weakest."],
+["If the distance between two masses","Gravity goes as 1 / r², so double the distance means one quarter."],
+["Which is an application of nuclear physics","Radiotherapy uses nuclear radiation to destroy cancer cells."],
+["A diode lets current flow","A diode conducts in forward bias only."],
+["In an N-type semiconductor","N-type has extra free electrons from Group V doping."],
+["A machine takes in 500 J","Efficiency = 400 / 500 × 100% = 80%."],
+["A lever has an effort arm","MA = effort arm / load arm = 1.5 / 0.5 = 3."],
+["A ball is thrown horizontally from a cliff","Vertically it starts with zero speed and falls freely under gravity."]];
+const whyOf=q=>{const w=QWHY.find(x=>String(q).startsWith(x[0]));return w?w[1]:""};
+const whyLine=q=>{const w=whyOf(q);return w?`<div class="qlwhy">💡 <b>Why:</b> ${e(w)}</div>`:""};
+S.ql=S.ql&&typeof S.ql==="object"?S.ql:{};
+let qlCur=null,qlQ=null,qlSpk=null;
+const canSay=()=>typeof speechSynthesis!=="undefined"&&typeof SpeechSynthesisUtterance!=="undefined";
+const qlSpeech=i=>{const c=QL[i];return TP[i][0]+". Key facts. "+c.k.join(". ")+". How it is asked. "+c.a+" Watch out. "+c.t+" The formulas are on the screen."};
+function qlStop(){if(canSay())speechSynthesis.cancel();qlSpk=null}
+function qlNext(){const s=qlSpk;if(!s)return;if(s.n>=s.list.length){qlSpk=null;if(view==="ql")render();return}
+ const u=new SpeechSynthesisUtterance(qlSpeech(s.list[s.n]));u.lang="en-US";u.rate=.95;
+ u.onend=()=>{if(qlSpk===s){s.n++;qlNext();if(view==="ql")render()}};
+ u.onerror=()=>{if(qlSpk===s){qlSpk=null;if(view==="ql")render()}};speechSynthesis.speak(u)}
+function qlSay(list){if(!canSay()){toast("Listening is not supported on this device",2800);return}speechSynthesis.cancel();qlSpk={list,n:0};qlNext()}
+function qlPick(i){const ids=POOL.map((_,k)=>k).filter(k=>POOL[k].t===i);if(!ids.length){qlQ=null;return}
+ const prev=qlQ&&qlQ.i===i?qlQ.pi:-1,c=ids.filter(k=>k!==prev),pi=rnd(c.length?c:ids);qlQ={i,pi,o:POOL[pi].o.slice().sort(()=>Math.random()-.5),p:null}}
+const qlTag=i=>`<span class="tag ${tcls(TP[i][1])}">${TP[i][1]==="Skip-if-short"?"Skip":TP[i][1]}</span>`;
+function qlView(){
+ const back=`<button class="chip" data-ql="home">← Topics</button>`;
+ if(S.sub)return back+`<h1 style="margin-top:12px">⚡ Quick Learn</h1><div class="card"><div class="mut">Quick Learn cards are ready for Physics only. Switch to Physics.</div><div class="acts"><button class="btn" data-sub="0">⚛️ Physics</button></div></div>`;
+ if(qlCur!==null)return qlCard(qlCur);
+ const o=order(),seen=o.filter(i=>S.ql[i]).length,nx=o.find(i=>!S.ql[i]),must=o.filter(i=>TP[i][1]==="Must");
+ let h=back+`<h1 style="margin-top:12px">⚡ Quick Learn</h1><div class="mut">One short card per topic, about a minute each. ${seen} of ${o.length} seen.</div><span class="bar" style="display:block;margin:8px 0"><i style="width:${Math.round(100*seen/o.length)}%"></i></span>
+ <div class="acts">${nx!==undefined?`<button class="btn" data-ql="open|${nx}">▶️ ${seen?"Next card":"Start"}: ${e(TP[nx][0])}</button>`:'<div>🎉 You have seen every card.</div>'}</div>
+ <div class="acts">${canSay()?`<button class="btn alt" data-ql="all">${qlSpk&&qlSpk.list.length>1?"⏹ Stop listening":"🎧 Listen to all Must cards ("+must.length+")"}</button>`:""}</div><div class="list" style="margin-top:10px">`;
+ o.forEach(i=>{h+=`<button class="topic" data-ql="open|${i}"><div class="row"><span class="ic">${EM[i]}</span><b class="sp">${e(TP[i][0])}</b>${S.ql[i]?"<span>✅</span>":""}${qlTag(i)}</div></button>`});
+ return h+"</div>"}
+function qlCard(i){const t=TP[i],c=QL[i],o=order(),nx=o[o.indexOf(i)+1],me=qlSpk&&qlSpk.list.length===1&&qlSpk.list[0]===i;
+ const sec=(ttl,arr,cls)=>`<div class="card"><b>${ttl}</b>${arr.map(x=>`<div class="qlr ${cls||""}">${cls?"":"• "}${e(x)}</div>`).join("")}</div>`;
+ let h=`<button class="chip" data-ql="list">← All cards</button><h1 style="margin-top:12px">${EM[i]} ${e(t[0])}</h1><div class="row">${qlTag(i)}<span class="mut">${t[2]} questions seen in past papers</span></div>
+ <div class="acts">${canSay()?`<button class="btn" data-ql="say|${i}">${me?"⏹ Stop":"🔊 Listen"}</button>`:""}<button class="btn alt" data-ql="full|${i}">📚 Full concept list</button></div>
+ ${sec("🎯 Must know",c.k)}${sec("🧮 Formulas",c.f,"qlf")}${sec("❓ How it is asked",[c.a],"qlp")}${sec("⚠️ Watch out",[c.t],"qlp")}`;
+ const ids=POOL.filter(p=>p.t===i).length;
+ if(ids){if(!qlQ||qlQ.i!==i)qlPick(i);const q=POOL[qlQ.pi],ans=qlQ.p!==null;
+  h+=`<div class="card"><b>🧪 Quick check</b><div style="margin:8px 0">${e(q.q)}</div>${qlQ.o.map((x,k)=>`<button class="topic" data-ql="ans|${k}">${ans&&x===q.c?"✅ ":qlQ.p===k?"❌ ":""}${e(x)}</button>`).join("")}${ans?whyLine(q.q)+`<div class="acts"><button class="btn alt" data-ql="nq">Another question</button></div>`:""}</div>`}
+ return h+`<div class="acts"><button class="btn" data-ql="got|${i}">✅ Got it${nx!==undefined?" · next card":""}</button></div>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ql]");if(!b)return;const [a,x]=b.dataset.ql.split("|");
+ if(a==="enter"){view="ql";qlCur=null;qlQ=null}
+ else if(a==="enterc"||a==="open"){view="ql";qlCur=+x;qlQ=null;qlStop()}
+ else if(a==="list"){qlCur=null;qlStop()}
+ else if(a==="home"){qlStop();qlCur=null;view="topics";cur=null}
+ else if(a==="say"){if(qlSpk)qlStop();else qlSay([+x]);render();return}
+ else if(a==="all"){if(qlSpk)qlStop();else qlSay(order().filter(k=>TP[k][1]==="Must"))}
+ else if(a==="full"){qlStop();view="topics";cur=+x}
+ else if(a==="got"){const i=+x,o=order(),nx=o[o.indexOf(i)+1];S.ql[i]=Date.now();save();qlStop();qlQ=null;qlCur=nx!==undefined?nx:null;toast(nx!==undefined?"✅ Next card":"🎉 All cards seen",1400)}
+ else if(a==="ans"){if(qlQ&&qlQ.p===null){qlQ.p=+x;const ok=qlQ.o[qlQ.p]===POOL[qlQ.pi].c;if(ok&&!still())confetti()}else return}
+ else if(a==="nq"){if(qlCur!==null)qlPick(qlCur)}
+ if(a!=="ans"&&a!=="nq")scrollTo(0,0);render()});
+// Instant "why": wrap render to add the reason under a quiz answer, and stop listening when leaving Quick Learn
+(function(){const _r=render;render=function(){if(view!=="ql"&&qlSpk)qlStop();_r();
+ if(view==="study"&&!S.sub&&typeof qz!=="undefined"&&qz&&qz.p!==null&&QB[qz.i]&&!document.getElementById("whyq")){const bs=document.querySelectorAll("[data-qa]");
+  if(bs.length){const w=whyLine(QB[qz.i][0]);if(w){bs[bs.length-1].insertAdjacentHTML("afterend",w.replace('class="qlwhy"','id="whyq" class="qlwhy"'))}}}}})();
 
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
