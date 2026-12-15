@@ -104,6 +104,7 @@ body::after{background:radial-gradient(circle,var(--must),transparent 65%);top:a
 .list{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.list .topic{margin:0;display:flex;flex-direction:column;gap:8px}
 .ic{font-size:24px}
 @media(min-width:640px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav button{padding:8px 2px}
 </style></head><body>
 <div class="wrap" id="app"></div><div id="toast"></div>
 <nav id="nav"></nav>
@@ -205,7 +206,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
  if(view==="topics"&&cur===null){
   const p=total()?Math.round(100*doneAll()/total()):0,n=nextUp();
   h+=`<header class="top"><h1>📚 Exam Planner</h1><div class="mut">${T.length?"Ranked from past papers":"Pick a subject"}</div></header>
-  <div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div><div id="hs"></div>`;
+  <div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div><div id="hs"></div>${cdBanner()}`;
   if(!T.length){h+=uploads(S.sub).length?'':'<div class="card"><b>🚧 Nothing here yet</b><div class="mut">Add your exams, notes or course outline and they will be grouped by topic.</div></div>';h+=library(S.sub)}
   else{
    const go=(i,l)=>`<button class="topic" data-o="${i}"><span class="mut">${l}</span><br><b>${em(i)} ${e(T[i][0])}</b></button>`,l=!S.sub&&S.last&&TP[S.last[0]]?S.last[0]|0:-1;
@@ -235,6 +236,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   h+=`<h1>✨ Prompt library</h1><div class="mut">Copy, then paste into any AI tutor. Type a topic to fill it in.</div>
   <div class="card"><input type="text" id="ti" placeholder="Topic or concept (e.g. Bernoulli equation)" value="${e(topicIn)}"></div>`;
   P.forEach((p,k)=>{h+=`<div class="card"><div class="row"><b>${p[0]}</b><span class="sp"></span><button class="btn" data-pc="${k}">Copy</button></div><pre>${e(p[1].replace(/\{T\}/g,topicIn||"[your topic]"))}</pre></div>`});
+ }else if(view==="plan"){h+=planView();
  }else if(view==="study"){h+=study();
  }else if(view==="add"){h+=addView();
  }else if(view==="notes"){h+=notesHub();
@@ -247,7 +249,7 @@ function render(){theme();T=S.sub?[]:TP;const a=$("app");let h="";
   <div class="card mut">Rankings lean on the 2017 official paper, then the 2018 mock, with 2016 (partial) and 2004–2008 as support. Past papers show what is likely, not guaranteed.</div>`;
  }
  a.innerHTML=h;
- $("nav").innerHTML=[["topics","📚","Topics"],["study","🎯","Study"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="notes"&&view==="note")?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
+ $("nav").innerHTML=[["topics","📚","Topics"],["plan","📅","Plan"],["study","🎯","Study"],["notes","📝","Notes"],["prompts","✨","Prompts"],["settings","⚙️","Settings"]].map(x=>`<button class="${view===x[0]||(x[0]==="notes"&&view==="note")?"on":""}" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-v],[data-sub],[data-fun],[data-jk],[data-mm],[data-t],[data-o],[data-th],[data-pc],[data-cc],[data-cp],[data-tp],[data-qa],[data-nq],[data-wk],#back,#rs");if(!b)return;const d=b.dataset;
  if(d.qa!==undefined){if(qz.p!==null)return;qz.p=+d.qa;S.q=S.q||{};S.q[qz.i]=[qz.o[qz.p]===QB[qz.i][1]?0:1,Date.now()];save();push()}else if(d.nq)newQ();else if(d.wk){weeks=S.weeks=+d.wk;touch()}else if(d.v){view=d.v;cur=null}else if(d.sub!==undefined){S.sub=+d.sub;cur=null;sq="";touch()}else if(d.fun!==undefined){S.fun=d.fun==="1";touch()}else if(d.jk!==undefined){joke();return}else if(d.mm!==undefined){mi=(mi+1)%MM.length}else if(d.t)tier=d.t;else if(d.o!==undefined){view="topics";cur=+d.o;if(!S.sub){S.last=[cur,Date.now()];save();push()}scrollTo(0,0);if(S.fun&&Math.random()<.5)setTimeout(()=>toast(rnd(JK),4200),700)}else if(b.id==="back")cur=null;
  else if(d.th){S.theme=d.th;touch()}
@@ -272,6 +274,7 @@ function merge(d){let ch=false;const m=(d&&d.m)||{};for(const k in m){if(/^(\d+s
  const o=d&&d.set;if(o&&o.t>(S.st||0)){setPrefs(o);S.st=o.t;ch=true}
  const k=d&&d.sk;if(Array.isArray(k)&&Number.isInteger(k[0])&&k[1]>((S.sk||[0,0])[1])){S.sk=[k[0],k[1]];ch=true}
  const mk=d&&d.mk;if(mk&&typeof mk==="object")for(const id in mk){const u=cleanMk(mk[id]);if(u&&u.id===id&&u.t>(((S.mk||{})[id]||{}).t||0)){S.mk=S.mk||{};S.mk[id]=u;ch=true}}
+ const pl=d&&d.pl;if(pl&&mergePl(pl))ch=true;
  if(ch){apply();save()}return ch}
 async function push(){gsched();if(!ready)return;dirty=true;if(busy)return;busy=true;
  try{while(dirty){dirty=false;await ref.set({m:{...S.m},last:S.last||null,q:{...S.q},set:prefs(),sk:S.sk||null,setup:!!S.setup})}say("☁️ Synced to your Claude account.")}catch(x){say("⚠️ Cloud save failed. Still saved on this device.")}busy=false}
@@ -283,10 +286,10 @@ async function cloud(){if(!window.claude||!claude.use)return;
  ref.onSnapshot(sn=>{if(sn.metadata.fromCache)return;const d=sn.exists?sn.data():null,ch=merge(d),first=!ready;ready=true;if(d&&d.setup){S.setup=1;save();closeWelcome()}
   const m=(d&&d.m)||{};if(first&&((S.setup&&!(d&&d.setup))||Object.keys(S.m).some(k=>m[k]!==S.m[k])||JSON.stringify((d&&d.q)||{})!==JSON.stringify(S.q||{})||(S.last&&(!d||!d.last||d.last[1]<S.last[1]))||(S.st||0)>((d&&d.set&&d.set.t)||0)||(S.sk&&(!d||!d.sk||d.sk[1]<S.sk[1]))))push();else say("☁️ Synced to your Claude account.");
   if(ch&&!(document.activeElement&&document.activeElement.type==="text"))render()},()=>say("⚠️ Cloud unavailable. Saved on this device."))}
-document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del)});
+document.addEventListener("click",async ev=>{if(!ev.target.closest("#ex"))return;const data=JSON.stringify({m:S.m,last:S.last||null,q:S.q||{},sk:S.sk||null,set:prefs(),mk:Object.fromEntries(Object.entries(S.mk||{}).filter(([k,v])=>!v.del)),pl:S.pl||{},nt:Object.values(S.nt||{}).filter(n=>!n.del),up:Object.values(S.up).filter(u=>!u.del)});
  if(dl){try{await dl.save({filename:"physics_backup.json",data})}catch(x){toast("Backup not saved")}}else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="physics_backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast("Backup downloaded ✓")}});
 document.addEventListener("change",async ev=>{if((ev.target.id!=="im"&&ev.target.id!=="wim")||!ev.target.files[0])return;
- try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
+ try{const d=JSON.parse(await ev.target.files[0].text());if(!d||typeof d.m!=="object")throw 0;for(const k in d.m)if(d.m[k]>0)d.m[k]=Date.now();if(Array.isArray(d.sk))d.sk=[d.sk[0],Date.now()];const o=d.set;if(o)delete o.t;if(d.mk&&typeof d.mk==="object"){const now=Date.now();for(const k in d.mk)if(d.mk[k]&&typeof d.mk[k]==="object")d.mk[k]={...d.mk[k],t:now,del:false}}if(d.pl&&typeof d.pl==="object")d.pl=freshPl(d.pl);merge(d);if(Array.isArray(d.up)){const now=Date.now(),list=d.up.map(u=>cleanUpload({...u,t:now,del:false})).filter(Boolean);mergeUp(list);list.forEach(pushUp)}if(Array.isArray(d.nt)){const now=Date.now();mergeNt(d.nt.map(n=>({...n,t:now,del:false})))}if(o){setPrefs(o);S.st=Date.now()}cur=null;finish();render();toast("Backup imported ✓")}catch(x){toast("That is not a backup file")}});
 const still=()=>!S.fun||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function burst(x,y,n){if(still())return;for(let i=0;i<n;i++){const z=document.createElement("span"),a=Math.PI*2*i/n,r=30+Math.random()*40;z.className="zap";z.textContent="✦";z.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;document.body.appendChild(z);setTimeout(()=>z.remove(),650)}}
 for(let i=0;i<14;i++){const z=document.createElement("span");z.className="star";z.textContent="✦";z.style.cssText=`left:${Math.random()*96}vw;top:${Math.random()*92}vh;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*3}s`;document.body.appendChild(z)}
@@ -484,7 +487,7 @@ async function gpull(){let ch=false;const s=await gread("state.json");
 async function gpushAll(){
  for(const u of Object.values(S.up)){const r=G.up[u.id];if(r&&r.t>=u.t)continue;const res=await gput("up/"+u.id+".json",u,r&&r.sha);G.up[u.id]={sha:res.content.sha,t:u.t};gsave()}
  G.nt=G.nt||{};for(const n of Object.values(S.nt||{})){const r=G.nt[n.id];if(r&&r.t>=n.t)continue;const res=await gput("nt/"+n.id+".json",n,r&&r.sha);G.nt[n.id]={sha:res.content.sha,t:n.t};gsave()}
- const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,mk:S.mk||{},setup:!!S.setup},str=JSON.stringify(body);
+ const body={m:S.m,last:S.last||null,q:S.q||{},set:prefs(),sk:S.sk||null,mk:S.mk||{},pl:S.pl||{},setup:!!S.setup},str=JSON.stringify(body);
  if(str!==G.last){const res=await gput("state.json",body,G.sha);G.sha=res.content.sha;G.last=str;gsave()}}
 async function gsync(){if(!gon())return;if(gbusy){gagain=true;return}gbusy=true;let changed=false;
  try{for(let n=0;n<3;n++){gagain=false;gui("Syncing…");if(await gpull())changed=true;
@@ -696,5 +699,112 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-nopen],[
  else if(dd.ndel){if(!armNote)armNote=true;else{const d=doc();if(d){S.nt[d.id]={id:d.id,t:Date.now(),del:true};save();push()}armNote=false;view=nback?nback.view:"notes";cur=nback?nback.cur:null;ncur=null;toast("Note deleted")}}
  else if(dd.mkpin){const m=S.mk[dd.mkpin];if(m&&!m.del)pinNote(m.sub,m.topic,m.q+(m.a?"\nAnswer: "+m.a:"")+(m.note?"\nWhy I missed it: "+m.note:""),"Mistake","mistake");return}
  render()});
+// ---- Round 3: exam countdown, daily plan, spaced review ----
+const ISO=/^\d{4}-\d{2}-\d{2}$/,REV=28,DEF="2027-05-15",IV=[1,3,7,14,30,30],WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+S.pl=S.pl&&typeof S.pl==="object"?S.pl:{};["ex","act","rv"].forEach(k=>{S.pl[k]=S.pl[k]&&typeof S.pl[k]==="object"?S.pl[k]:{}});
+const dnum=(y,m,d)=>Math.floor(Date.UTC(y,m,d)/864e5),dayOf=ts=>{const d=new Date(ts);return dnum(d.getFullYear(),d.getMonth(),d.getDate())},todayN=()=>dayOf(Date.now());
+const isoN=s=>{const a=s.split("-").map(Number);return dnum(a[0],a[1]-1,a[2])},nIso=n=>new Date(n*864e5).toISOString().slice(0,10),wdayN=n=>new Date(n*864e5).getUTCDay();
+const validIso=s=>typeof s==="string"&&ISO.test(s)&&nIso(isoN(s))===s;
+const plSave=()=>{save();push()};
+const exN=()=>{const v=S.pl.ex[S.sub];return isoN(v&&v[0]&&validIso(v[0])?v[0]:DEF)};
+function mergePl(p){if(!p||typeof p!=="object")return false;const L=S.pl;let ch=false;
+ const ex=p.ex;if(ex&&typeof ex==="object")for(const k in ex){const v=ex[k];if(!SUBJ[k]||!Array.isArray(v)||typeof v[1]!=="number"||!(v[0]===""||validIso(v[0])))continue;if(v[1]>((L.ex[k]||[0,0])[1])){L.ex[k]=[v[0],v[1]];ch=true}}
+ const act=p.act;if(act&&typeof act==="object")for(const k in act){const n=act[k];if(validIso(k)&&Number.isInteger(n)&&n>0&&n<1000&&n>(L.act[k]||0)){L.act[k]=n;ch=true}}
+ const rv=p.rv;if(rv&&typeof rv==="object"){let size=Object.keys(L.rv).length;for(const k in rv){const v=rv[k];if(!/^((\d+s)?\d+_\d+|k[a-z0-9]{1,8})$/.test(k)||!Array.isArray(v)||!Number.isInteger(v[0])||v[0]<0||v[0]>5||!Number.isInteger(v[1])||typeof v[2]!=="number")continue;
+  if(v[2]>((L.rv[k]||[0,0,0])[2])){if(!L.rv[k]){if(size>=3000)continue;size++}L.rv[k]=[v[0],v[1],v[2]];ch=true}}}
+ for(const f of ["rest","goal"]){const v=p[f];if(Array.isArray(v)&&Number.isInteger(v[0])&&typeof v[1]==="number"&&v[0]>=(f==="rest"?-1:1)&&v[0]<=(f==="rest"?6:30)&&v[1]>((L[f]||[0,0])[1])){L[f]=[v[0],v[1]];ch=true}}
+ return ch}
+function freshPl(p){const n=Date.now(),o={...p};
+ if(p.ex&&typeof p.ex==="object")o.ex=Object.fromEntries(Object.entries(p.ex).map(([k,v])=>[k,Array.isArray(v)?[v[0],n]:v]));
+ if(p.rv&&typeof p.rv==="object")o.rv=Object.fromEntries(Object.entries(p.rv).map(([k,v])=>[k,Array.isArray(v)?[v[0],v[1],n]:v]));
+ for(const f of ["rest","goal"])if(Array.isArray(p[f]))o[f]=[p[f][0],n];return o}
+// learning plan: how many new concepts today
+function learnPlan(){const t0=todayN(),x=exN(),all=[];
+ if(!S.sub)order().filter(i=>inSel(TP[i][0])).forEach(i=>TP[i][4].forEach((c,j)=>all.push({i,j,c,k:key(i,j)})));
+ const doneT=all.filter(a=>S.m[a.k]>0&&dayOf(S.m[a.k])===t0),left=all.filter(a=>!(S.m[a.k]>0)),rest=S.pl.rest?S.pl.rest[0]:-1,restToday=rest>=0&&wdayN(t0)===rest;
+ let phase="learn",days=null,per=S.pl.goal?S.pl.goal[0]:5,learnDays=null;
+ if(x!==null){days=x-t0;if(days<0)phase="past";else if(days===0)phase="exam";else if(days<=REV)phase="revise";
+  else{let c=0;for(let n=t0;n<=x-REV-1;n++)if(rest<0||wdayN(n)!==rest)c++;learnDays=Math.max(1,c);per=Math.ceil((left.length+doneT.length)/learnDays)}}
+ const N=restToday?0:per,list=[...doneT,...left.slice(0,Math.max(0,N-doneT.length))];
+ return {phase,days,per:N,list,left:left.length,all:all.length,restToday,learnDays,x}}
+// spaced review
+function dueAfter(ns){const t0=todayN(),x=exN();let n=t0+IV[Math.min(ns,5)];if(x!==null&&x-1>t0)n=Math.min(n,x-1);return n}
+function rvItems(){const out=[],get=(id,def)=>{const r=S.pl.rv[id];return r?{stage:r[0],due:r[1]}:{stage:0,due:def}};
+ if(!S.sub)TP.forEach((t,i)=>t[4].forEach((c,j)=>{const k=key(i,j);if(S.m[k]>0)out.push({id:k,kind:"c",i,j,topic:t[0],text:c,...get(k,dayOf(S.m[k])+1)})}));
+ mkList(S.sub).filter(m=>!m.fixed).forEach(m=>out.push({id:m.id,kind:"m",topic:m.topic,text:m.q,a:m.a,note:m.note,...get(m.id,dayOf(m.t)+1)}));
+ return out.sort((a,b)=>a.due-b.due)}
+const rvDue=()=>rvItems().filter(x=>x.due<=todayN());
+let rs=null;
+function startRv(){const q=rvDue().slice(0,10).map(x=>x.id);if(!q.length)return;rs={sub:S.sub,q,n:0,ok:0,rev:false,fin:false}}
+function rate(ok){if(!rs||rs.fin)return;const id=rs.q[rs.n],it=rvItems().find(z=>z.id===id);
+ if(it){const ns=ok?Math.min(5,it.stage+1):0,k=nIso(todayN());S.pl.rv[id]=[ns,dueAfter(ns),Date.now()];S.pl.act[k]=Math.min(999,(S.pl.act[k]||0)+1);
+  if(it.kind==="m"&&ok&&ns>=3){setMk(id,{fixed:true});toast("📓 Moved to Fixed 🎉",2200)}plSave()}
+ rs.n++;if(ok)rs.ok++;rs.rev=false;if(rs.n>=rs.q.length)rs.fin=true}
+function dayStreak(){const days=new Set(Object.keys(S.pl.act).filter(validIso).map(isoN));for(const k in S.m)if(S.m[k]>0)days.add(dayOf(S.m[k]));
+ let n=todayN(),c=0;if(!days.has(n))n--;while(days.has(n)){c++;n--}return c}
+function cdBanner(){const x=exN(),t0=todayN();
+ if(x===null)return `<button class="topic" data-v="plan"><b>📅 Set your ${e(SUBJ[S.sub][0])} exam date</b><div class="mut">Get a daily plan and spaced reviews.</div></button>`;
+ const d=x-t0,lp=learnPlan(),n=rvDue().length,parts=[];
+ if(lp.phase==="learn"){if(lp.restToday)parts.push("😴 Rest day");else if(lp.list.length)parts.push("Today: "+lp.list.filter(a=>S.m[a.k]>0).length+"/"+lp.list.length+" concepts")}
+ else if(lp.phase==="revise")parts.push("Revision days");
+ if(n)parts.push("🔁 "+n+" to review");
+ const head=d<0?"📆 Exam date passed":d===0?"🍀 Exam day":"📅 "+d+" day"+(d>1?"s":"")+" to your "+e(SUBJ[S.sub][0])+" exam";
+ return `<button class="topic" data-v="plan"><b>${head}</b><div class="mut">${parts.length?parts.join(" · "):"Tap for today’s plan"}</div></button>`}
+function rvCard(){const due=rvDue();let h=`<div class="card"><b>🔁 Spaced review</b>`;
+ if(rs&&rs.sub!==S.sub)rs=null;
+ if(rs&&!rs.fin){const items=rvItems();while(rs.n<rs.q.length&&!items.some(z=>z.id===rs.q[rs.n]))rs.n++;if(rs.n>=rs.q.length)rs.fin=true}
+ if(rs&&rs.fin){h+=`<div style="margin:10px 0">✅ Done. You remembered <b>${rs.ok}</b> of <b>${rs.q.length}</b>.</div><div class="mut">${rs.ok<rs.q.length?"The ones you forgot come back tomorrow.":"Great memory! They come back later."}</div><div class="acts">${due.length?`<button class="btn" data-p3="rvmore">Review more (${due.length} due)</button>`:""}<button class="btn alt" data-p3="rvstop">Close</button></div></div>`;return h}
+ if(rs){const it=rvItems().find(z=>z.id===rs.q[rs.n]);
+  h+=`<div class="mut" style="margin:6px 0">Card ${rs.n+1} of ${rs.q.length} · ${it.kind==="c"?"📘 Concept":"📓 Mistake"} · ${e(it.topic)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;font-size:17px"><b>${e(it.text)}</b></div>`;
+  if(!rs.rev)h+=`<div class="mut">${it.kind==="c"?"Say it or write it in your own words first.":"Try to solve it first."}</div><div class="acts"><button class="btn" data-p3="rvshow">👁️ Show</button><button class="btn alt" data-p3="rvstop">Stop</button></div>`;
+  else{let rev="";
+   if(it.kind==="c"){const d=ntGet(S.sub,it.topic);rev=d&&d.blocks.length?`<div class="mut">📝 From your notes:</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0">${e(noteText(d).slice(0,1500))}</div>`:`<div class="mut">You have no notes for this topic yet. Check your book, or tap “Copy as prompt” and ask Claude.</div>`}
+   else rev=(it.a?`<div style="margin:6px 0">✅ <b>Answer:</b> ${e(it.a)}</div>`:`<div class="mut">No saved answer. Tap “Copy as prompt” to check with Claude.</div>`)+(it.note?`<div class="mut">📝 Your note: ${e(it.note)}</div>`:"");
+   h+=rev+`<div class="mut" style="margin-top:10px">How did it go?</div><div class="acts"><button class="btn" data-p3="rvyes" style="background:var(--ok);color:#fff">✅ ${it.kind==="c"?"I remembered":"I got it"}</button><button class="btn" data-p3="rvno" style="background:var(--must);color:#fff">❌ Forgot</button><button class="btn alt" data-p3="rvcp">Copy as prompt</button>${it.kind==="c"?`<button class="btn alt" data-nopen="${e(it.topic)}">📝 Notes</button>`:""}</div>`}
+  return h+`</div>`}
+ h+=due.length?`<div style="margin:8px 0"><b>${due.length}</b> due today${due.length>10?" (10 at a time)":""}.</div><div class="acts"><button class="btn" data-p3="rvstart">▶️ Start review (${Math.min(10,due.length)})</button></div>`:`<div class="mut" style="margin:8px 0">Nothing due. ${rvItems().length?"Your next review is coming soon.":"Tick concepts as you learn them and they come back here at the right time."}</div>`;
+ return h+`<div class="mut" style="margin-top:8px">Things you learned come back after 1, 3, 7, 14 and 30 days. Forgotten ones restart. Close to the exam the gaps get shorter so everything is reviewed in time.</div></div>`}
+function planView(){const t0=todayN(),x=exN(),lp=learnPlan(),due=rvDue(),sb=SUBJ[S.sub],days=x===null?null:x-t0;
+ let h=`<h1>📅 Plan</h1><div class="chips">${SUBJ.map((s,k)=>`<button class="chip ${S.sub===k?"on":""}" data-sub="${k}">${s[1]} ${s[0]}</button>`).join("")}</div>`;
+ const tile=(n,l)=>`<div class="card" style="margin:0;text-align:center;padding:10px 4px"><div style="font-size:26px;font-weight:800">${n}</div><div class="mut">${l}</div></div>`;
+ h+=`<div class="duo" style="margin:6px 0">${tile(days===null?"–":Math.max(0,days),"days to exam")}${tile(dayStreak()+" 🔥","day streak")}${tile(due.length,"reviews due")}</div>`;
+ const val=(S.pl.ex[S.sub]||[""])[0],others=Object.keys(S.pl.ex).filter(k=>+k!==S.sub&&SUBJ[k]&&S.pl.ex[k][0]&&validIso(S.pl.ex[k][0])).map(k=>{const n=isoN(S.pl.ex[k][0])-t0;return `<div class="mut">${SUBJ[k][1]} ${SUBJ[k][0]}: ${n<0?"date passed":n+" day"+(n===1?"":"s")}</div>`}).join("");
+ const cmsg=days<0?"That date has passed. Pick a new one in “Change date”.":days===0?"Today is exam day. Good luck! 🍀":days<=REV?`${days} day${days>1?"s":""} left. You are in the revision weeks: no new topics, only reviews, quizzes and mistakes.`:`<b>${days} days</b> left (about ${Math.round(days/30.4)} months). New topics until ${nIso(x-REV-1)}, then the last 4 weeks are revision and practice only.`;
+ h+=`<div class="card"><b>⏳ ${sb[1]} ${e(sb[0])} exam countdown</b><div style="margin:8px 0">${cmsg}</div><div class="mut">${val?"📌 Date you chose: "+e(val):"📌 Date set by the app: about 5 months from 15 Dec 2026 ("+DEF+")."}</div><details style="margin-top:8px"><summary class="mut">Change date</summary><div class="mut" style="margin-top:6px">Only change it if you learn the real exam date.</div><input type="date" id="exd" value="${e(val||DEF)}" min="${nIso(t0)}" ${TA}>${val?'<div class="acts"><button class="btn alt" data-p3="exclr">Use the app’s date</button></div>':""}</details>${others?`<div style="margin-top:8px">${others}</div>`:""}</div>`;
+ h+=`<div class="card"><b>🗓️ Today</b>`;
+ if(lp.phase==="past")h+=`<div class="mut" style="margin-top:8px">📆 Your exam date has passed. Pick a new date above to get a plan.</div>`;
+ else if(lp.phase==="exam")h+=`<div style="margin-top:8px">🍀 It is exam day. Eat, drink water and arrive early. Only skim your notes.</div>`;
+ else if(lp.phase==="revise")h+=`<div style="margin-top:8px">🔁 <b>Revision days.</b> No new topics now. Do your reviews, take a quiz and fix mistakes.</div><div class="acts"><button class="btn" data-p3="go|quiz">🧩 Take a quiz</button><button class="btn alt" data-p3="go|mk">📓 My mistakes</button></div>`;
+ else if(S.sub)h+=`<div class="mut" style="margin-top:8px">${sb[0]} has no built-in concept list yet. Your reviews and mistakes below still work, and the countdown keeps the date.</div>`;
+ else{
+  if(lp.restToday)h+=`<div style="margin-top:8px">😴 <b>Rest day.</b> Nothing new today. A short review is optional.</div>`;
+  else if(!lp.all)h+=`<div class="mut" style="margin-top:8px">No topics picked. Open Study, then “Topics to practise”.</div>`;
+  else if(!lp.left&&!lp.list.length)h+=`<div style="margin-top:8px">🎉 Every concept in your picked topics is done. Keep up the reviews and quizzes.</div>`;
+  else h+=`<div class="mut" style="margin:6px 0">Goal: <b>${lp.per}</b> concept${lp.per===1?"":"s"} today · ${lp.left} left${lp.learnDays?` · ${lp.learnDays} study day${lp.learnDays>1?"s":""} before revision`:""}</div>${lp.per>10?'<div class="mut">⚠️ That is a lot per day. Pick fewer topics (Study, then “Topics to practise”, then “Must only”).</div>':""}`;
+  lp.list.forEach(a=>{const d=S.m[a.k]>0;h+=`<div class="con ${d?"d":""}"><input type="checkbox" data-p3="tick|${a.k}" ${d?"checked":""} aria-label="studied"><div class="sp"><div class="t">${e(a.c)}</div><div class="mut">${em(a.i)} ${e(TP[a.i][0])}</div></div><button class="chip" data-o="${a.i}" aria-label="Open topic">📖</button></div>`});
+  if(lp.x===null)h+=`<div class="row" style="margin-top:10px"><span class="mut sp">Concepts per day (no exam date yet)</span><button class="chip" data-p3="goal|-1">−</button><b>${lp.per||S.pl.goal&&S.pl.goal[0]||5}</b><button class="chip" data-p3="goal|1">+</button></div>`}
+ h+=`</div>`+rvCard();
+ const mk=mkList(S.sub).filter(m=>!m.fixed).sort((a,b)=>b.t-a.t).slice(0,3);
+ if(mk.length&&lp.phase!=="exam"&&lp.phase!=="past")h+=`<div class="card"><b>📓 Fix these mistakes</b>${mk.map(m=>`<div class="mut" style="margin-top:8px">${e(m.topic)}: ${e(m.q.length>110?m.q.slice(0,110)+"…":m.q)}</div>`).join("")}<div class="acts"><button class="btn alt" data-p3="go|mk">Open my mistakes</button></div></div>`;
+ const rest=S.pl.rest?S.pl.rest[0]:-1;
+ h+=`<details class="card"><summary><b>⚙️ Plan settings</b></summary><div class="mut" style="margin:8px 0">Weekly rest day. No new concepts are planned on that day.</div><select id="rest" ${TA}><option value="-1" ${rest<0?"selected":""}>No rest day</option>${WD.map((n,k)=>`<option value="${k}" ${rest===k?"selected":""}>${n}</option>`).join("")}</select><div class="mut" style="margin-top:10px">If you miss a day, nothing breaks. The plan spreads what is left over the days that remain.</div></details>`;
+ return h}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-p3]");if(!b)return;const [a,x]=b.dataset.p3.split("|");
+ if(a==="rvstart"||a==="rvmore")startRv();
+ else if(a==="rvshow"&&rs)rs.rev=true;
+ else if(a==="rvyes")rate(true);else if(a==="rvno")rate(false);
+ else if(a==="rvstop")rs=null;
+ else if(a==="rvcp"&&rs&&!rs.fin){const it=rvItems().find(z=>z.id===rs.q[rs.n]);if(it)copy(it.kind==="c"?prompt(it.i,it.text):askPrompt(S.sub,it.topic,it.text,it.a,it.note));return}
+ else if(a==="exclr"){S.pl.ex[S.sub]=["",Date.now()];plSave()}
+ else if(a==="goal"){const g=S.pl.goal?S.pl.goal[0]:5;S.pl.goal=[Math.max(1,Math.min(30,g+(+x)||g)),Date.now()];plSave()}
+ else if(a==="go"){if(x==="mk"){view="study";pm="mk";sc=null;mkOpen=true}else{view="study";pm=S.sub?"up":"mcq";sc=null}scrollTo(0,0)}
+ render()});
+document.addEventListener("change",ev=>{const t=ev.target;
+ if(t.id==="exd"){if(t.value===""||validIso(t.value)){S.pl.ex[S.sub]=[t.value,Date.now()];plSave();render()}return}
+ if(t.id==="rest"){S.pl.rest=[+t.value,Date.now()];plSave();render();return}
+ const p=t.dataset&&t.dataset.p3;if(!p||p.slice(0,5)!=="tick|")return;const k=p.slice(5);if(!/^\d+_\d+$/.test(k)||S.sub)return;
+ S.m[k]=t.checked?Date.now():-Date.now();apply();save();push();render();
+ if(t.checked&&S.fun){const lp=learnPlan();if(lp.list.length&&lp.list.every(a=>S.m[a.k]>0)){confetti();toast("🏆 Today’s goal done!",3000)}else if(Math.random()<.4)toast(rnd(["🎉 Concept done!","💪 Nice one!","🔥 On fire!","🧠 Big brain!"]))}});
+
 weeks=S.weeks||2;apply();render();welcome();cloud().catch(()=>say("⚠️ Cloud unavailable. Saved on this device.")).then(wsay);
 </script></body></html>
