@@ -1406,13 +1406,67 @@ function xParse(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||
  let d;try{d=JSON.parse(text.slice(a,b+1))}catch(x){return{err:"The JSON is cut off or broken. Ask Claude to send it again, in parts of 20 questions."}}
  const raw=Array.isArray(d.questions)?d.questions:[],qs=raw.map(xQ).filter(Boolean);
  return qs.length?{qs,bad:raw.length-qs.length,info:d.exam||{}}:{err:"No usable questions found. Use the “Copy prompt” button, then paste the reply."}}
+/* ---- Add an exam from a PDF with no Claude step: the page is read in the browser, split into questions, options, answer key and explanations ---- */
+const HEADRE=/^(?:(?:[IVX]+\.|section\s+\w+\s*[:.\-])\s*)*(.+?)\s*\(\s*(?:questions?\s*|qs?\.?\s*)?(\d{1,3})\s*[–—-]\s*(\d{1,3})\s*\)\s*$/i;
+function autoExam(pages){
+ const norm=l=>l.replace(/\d+/g,"#").trim(),cnt={};
+ pages.forEach(p=>new Set(p.map(l=>norm(l.replace(/\s+/g," ")))).forEach(k=>{cnt[k]=(cnt[k]||0)+1}));
+ const lim=pages.length>=3?Math.max(3,Math.ceil(pages.length*.4)):1e9,lines=[];
+ pages.forEach(p=>p.forEach(l=>{l=l.replace(/\s+/g," ").trim();if(l&&(/^question\s*\d+$/i.test(l)||!(cnt[norm(l)]>=lim)))lines.push(l)}));
+ let ki=lines.findIndex(l=>/^(?:answers?\s+(?:key|with\s+explanations?)|answer\s+key)\b/i.test(l));
+ if(ki<0)ki=lines.findIndex(l=>/^question\s*\d+$/i.test(l));
+ const body=ki<0?lines:lines.slice(0,ki),key=ki<0?[]:lines.slice(ki);
+ const heads=[];body.forEach(l=>{const m=HEADRE.exec(l);if(m&&+m[3]>=+m[2]&&m[1].trim().length>=3)heads.push({t:m[1].replace(/^(?:section\s+\w+\s*[:.\-]\s*)/i,"").trim(),a:+m[2],b:+m[3]})});
+ const topicOf=n=>{let best=null;heads.forEach(h=>{if(n>=h.a&&n<=h.b&&(!best||h.b-h.a<best.b-best.a))best=h});return best?best.t:"Unsorted"};
+ const raw=[];let cur=null,last=0,pass="",inPass=false,skip=false;
+ const flush=()=>{if(cur){raw.push(cur);cur=null}};
+ body.forEach(l=>{
+  if(HEADRE.test(l)&&heads.some(h=>l.includes("("))){flush();pass="";inPass=false;skip=false;return}
+  if(/^directions?\s*:/i.test(l)){flush();skip=true;return}
+  if(/^passage\s*\d+/i.test(l)){flush();pass=l+"\n";inPass=true;skip=false;return}
+  const m=/^(\d{1,3})[.)]\s*(.*)$/.exec(l);
+  if(m&&(+m[1]===last+1||(last===0&&+m[1]<=2))){flush();last=+m[1];cur={n:last,q:m[2],o:[],pass};inPass=false;skip=false;return}
+  if(skip)return;if(inPass){pass+=l+"\n";return}if(!cur)return;
+  const om=/^\(?([A-F])[.)]\s*(.*)$/.exec(l);
+  if(om&&om[1]==="ABCDEF"[cur.o.length]){cur.o.push(om[2]);return}
+  if(cur.o.length)cur.o[cur.o.length-1]+=" "+l;else cur.q+=(cur.q?"\n":"")+l});
+ flush();
+ const ans={},why={};let kn=0,mode="";
+ key.forEach(l=>{let m;
+  if((m=/^question\s*(\d{1,3})$/i.exec(l))){kn=+m[1];mode="";return}
+  if(HEADRE.test(l))return;
+  if(kn&&(m=/^answer\s*[:\-]\s*\(?([A-F])\b[.)]?/i.exec(l))){ans[kn]=m[1].toUpperCase();mode="";return}
+  if(kn&&(m=/^explanation\s*:\s*(.*)$/i.exec(l))){why[kn]=m[1];mode="w";return}
+  if(kn&&mode==="w")why[kn]+=" "+l});
+ if(!Object.keys(ans).length){const t=key.join(" ");let m;const re=/(\d{1,3})\s*[.):–-]\s*\(?([A-F])\)?(?=[\s,;.]|$)/g;while((m=re.exec(t)))if(!ans[+m[1]])ans[+m[1]]=m[2]}
+ const odd=[],clip=w=>{w=(w||"").trim();if(w.length<=260)return w;const c=w.slice(0,260).replace(/[^.!?]*$/,"").trim();return c||w.slice(0,260)};
+ const qs=raw.map(r=>{let a=ans[r.n]||null;const o=r.o.map(x=>x.trim()),dup=new Set(o).size<o.length;
+  if(o.length<2)return null;if(a&&(dup||"ABCDEF".indexOf(a)>=o.length)){odd.push(r.n);a=null}
+  return xQ({n:r.n,q:(r.pass?r.pass+"\nQuestion: ":"")+r.q.trim(),o,a,why:clip(why[r.n]),topic:topicOf(r.n)})}).filter(Boolean);
+ const text=(pages[0]||[]).slice(0,40).join(" "),y=/\b(19[9]\d|20\d\d)\b/.exec(text),tp={};qs.forEach(q=>{tp[q.topic]=(tp[q.topic]||0)+1});
+ const KW={physics:"force velocity acceleration current voltage resistance momentum wave energy newton circuit magnetic kinetic",chemistry:"mole acid electron reaction atom compound oxidation solution periodic molecular bond ion",biology:"cell enzyme dna photosynthesis organism species gene bacteria mitosis ecosystem chromosome protein",maths:"equation function triangle integral derivative matrix probability polynomial logarithm sequence vector angle",english:"passage grammar vocabulary sentence conditional preposition synonym paragraph communicative writing",sat:"aptitude analogy verbal quantitative scholastic"};
+ const all=lines.join(" ").toLowerCase(),sc=SUBJ.map(s=>{const w=KW[s[0].toLowerCase()]||"";return w.split(" ").reduce((n,k)=>n+((all.match(new RegExp("\\b"+k+"\\w*\\b","g"))||[]).length),0)}),top=Math.max(...sc),sec=[...sc].sort((a,b)=>b-a)[1];
+ const sub=top>=6&&top>=1.5*sec?sc.indexOf(top):null;
+ return{qs,odd,topics:tp,year:y&&+y[1]>=1990&&+y[1]<=2100?+y[1]:null,sub,heads:heads.length,withAns:qs.filter(q=>q.a!==null).length}}
+async function pdfPages(f){let lib;try{globalThis.pdfjsWorker=await import(PDFJS+"pdf.worker.min.mjs");lib=await import(PDFJS+"pdf.min.mjs")}catch(x){throw{say:"The PDF reader did not load. Check your internet and try again."}}
+ let doc;try{doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}catch(x){throw{say:"Could not open this PDF. It may be damaged or password protected."}}
+ const out=[];for(let p=1;p<=Math.min(doc.numPages,80);p++){out.push(pdfLines((await(await doc.getPage(p)).getTextContent()).items))}return out}
+function pdfLines(items){const L=[];let cur="",px=null,py=null;items.forEach(i=>{if(typeof i.str!=="string")return;const x=i.transform[4],y=i.transform[5],h=i.height||10;if(py!==null&&Math.abs(y-py)>h*.5){L.push(cur);cur="";px=null}if(i.str===""){py=y;return}const gap=px===null?0:x-px;cur+=(px!==null&&gap>h*.18&&!cur.endsWith(" ")&&!i.str.startsWith(" ")?" ":"")+i.str;px=x+(i.width||0);py=y});if(cur)L.push(cur);return L}
+async function autoAdd(file){const f=xv.add;if(!f)return;f.auto={busy:true,msg:"Reading the PDF…"};render();
+ try{const r=autoExam(await pdfPages(file));
+  if(!r.qs.length){f.auto={err:"No multiple-choice questions found. It may be a scan or photos. Use the Claude steps below."};render();return}
+  f.res={qs:r.qs,bad:0,info:{}};f.rep=false;if(r.year)f.year=r.year;if(r.sub!==null)f.sub=r.sub;
+  const tn=Object.entries(r.topics).sort((a,b)=>b[1]-a[1]),big=tn.filter(t=>t[1]>25&&t[0]!=="Unsorted");
+  f.auto={ok:`Read ${r.qs.length} questions, ${r.withAns} with an answer. ${tn.length} topics from the paper's own headings${tn[0]?" (largest: "+tn[0][0]+", "+tn[0][1]+")":""}. ${r.sub!==null?"Looks like "+SUBJ[r.sub][0]+(r.year?" "+r.year:"")+". ":""}${r.odd.length?"Left unscored because the options repeat: Q"+r.odd.join(", Q")+". ":""}${r.withAns<r.qs.length-r.odd.length?(r.qs.length-r.withAns-r.odd.length)+" have no answer in the PDF. ":""}${big.length?big[0][0]+" is one big topic; split it later with Fix topics. ":""}Check the subject and year in step 1, then save below.`}}
+ catch(x){f.auto={err:(x&&x.say)||"Could not read this PDF."}}render()}
+
 function xPrompt(f){const sub=SUBJ[f.sub][0];return `I am attaching an Ethiopian ${sub} ${XK[f.kind].toLowerCase()} paper, year ${f.year}. Extract every multiple-choice question exactly as printed. Reply with ONLY one JSON code block in this shape:
 {"exam":{"kind":"${f.kind}","subject":"${sub}","year":${f.year}},"questions":[{"n":1,"q":"question text","o":["option A","option B","option C","option D"],"a":"B","why":"one short reason","topic":"topic name"}]}
 Rules: keep the original question numbers. Do not write the A/B/C/D letters inside the options. If the paper has no answer key, solve each question yourself; if you are not sure, or a figure you need is unreadable, set "a" to null. Describe any needed figure in words inside "q". Never invent questions.${topicNames(f.sub).length?" For topic, use one of: "+topicNames(f.sub).join("; ")+".":""} If there are too many questions for one reply, send 20 at a time and wait for me to say "continue".`}
 function xAddView(){const f=xv.add,r=f.res,old=S.xm[xId(f.kind,f.sub,f.year,f.name)],has=old&&!old.del?old.qs:[],j=r&&r.qs?xJoin(has,r.qs,f.rep):null;
  const opt=(v,l,c)=>`<option value="${v}" ${String(v)===String(c)?"selected":""}>${l}</option>`;
- let h=`<button class="chip" data-x="close">← Exams</button><h1 style="margin-top:12px">Add an exam</h1><div class="card"><b>1. Which exam?</b><div class="xf"><select data-xf="kind">${opt("final",XK.final,f.kind)}${opt("model",XK.model,f.kind)}</select><select data-xf="sub">${SUBJ.map((x,k)=>opt(k,x[0],f.sub)).join("")}</select><label>Year (E.C.) <input type="number" data-xf="year" value="${e(String(f.year))}"></label>${f.kind==="model"?`<input type="text" data-xf="name" placeholder="Source or school (optional)" value="${e(f.name)}">`:""}</div></div>
- <div class="card"><b>2. Copy the prompt</b><div class="mut">Paste it into Claude together with your exam PDF or photos.</div><div class="acts"><button class="btn" data-x="prompt">Copy prompt</button></div></div>
+ let h=`<button class="chip" data-x="close">← Exams</button><h1 style="margin-top:12px">Add an exam</h1><div class="card"><b>📄 Add from a PDF (automatic)</b><div class="mut" style="margin-top:6px">Pick the exam PDF. The app reads the questions, options, answer key and explanations itself, sorts them by the paper’s own section headings, and makes the topics. No Claude step. Needs internet to load the PDF reader.</div><div class="acts"><label class="btn">Choose PDF<input type="file" id="xpdf" accept=".pdf,application/pdf" hidden></label></div>${f.auto?(f.auto.busy?`<div class="mut" style="margin-top:6px">${e(f.auto.msg)}</div>`:f.auto.err?`<div style="margin-top:6px;color:var(--must)">${e(f.auto.err)}</div>`:`<div style="margin-top:6px">${e(f.auto.ok)}</div>`):""}</div><div class="card"><b>1. Which exam?</b><div class="xf"><select data-xf="kind">${opt("final",XK.final,f.kind)}${opt("model",XK.model,f.kind)}</select><select data-xf="sub">${SUBJ.map((x,k)=>opt(k,x[0],f.sub)).join("")}</select><label>Year (E.C.) <input type="number" data-xf="year" value="${e(String(f.year))}"></label>${f.kind==="model"?`<input type="text" data-xf="name" placeholder="Source or school (optional)" value="${e(f.name)}">`:""}</div></div>
+ <div class="card"><b>Scan or photos instead? 2. Copy the prompt</b><div class="mut">Paste it into Claude together with your exam PDF or photos.</div><div class="acts"><button class="btn" data-x="prompt">Copy prompt</button></div></div>
  <div class="card"><b>3. Paste Claude’s reply</b><textarea data-xf="text" rows="6" placeholder="Paste the JSON here">${e(f.text)}</textarea><div class="acts"><button class="btn" data-x="check">Check it</button><label class="btn alt">Choose .json file<input type="file" id="xfile" accept=".json,.txt" hidden></label></div>${r&&r.err?`<div style="margin-top:8px;color:var(--must)">${e(r.err)}</div>`:""}</div>`;
  if(j){const none=r.qs.filter(q=>q.a===null).length,i=r.info,diff=(i.year&&+i.year!==+f.year)||(i.subject&&String(i.subject).toLowerCase()!==SUBJ[f.sub][0].toLowerCase())||(i.kind&&i.kind!==f.kind);
   h+=`<div class="card"><b>4. Check, then save</b><div style="margin:6px 0">${r.qs.length} questions read: ${j.added} new, ${j.same} already saved. ${none} without an answer.${r.bad?` ${r.bad} skipped because they were incomplete.`:""}</div>${diff?`<div style="color:var(--must)">The file says ${e(String(i.kind||""))} ${e(String(i.subject||""))} ${e(String(i.year||""))}. Check step 1 before saving.</div>`:""}
@@ -1463,10 +1517,10 @@ document.addEventListener("click",ev=>{if(ev.target.closest('[data-v="exams"]'))
  else if(a==="save"){const y=+f.year;if(!(y>=1990&&y<=2100)){toast("Enter a 4-digit year",2200);return}
   const id=xId(f.kind,f.sub,y,f.name),c=S.xm[id],j=xJoin(c&&!c.del?c.qs:[],f.res.qs,f.rep);
   S.xm[id]={id,kind:f.kind,sub:f.sub,year:y,name:f.kind==="model"?xStr(f.name,40):"",qs:j.qs,t:Date.now(),del:false};save();push();
-  xv.kind=f.kind;xv.sub=f.sub;xv.add=xv.open=null;toast("Saved: "+j.added+" new questions",2200)}
+  xv.kind=f.kind;xv.sub=f.sub;xv.add=xv.open=null;let nt=0;if(f.sub>0){S.sub=f.sub;const mk=xNew().map(r=>({name:r.n,tier:r.tier,concepts:["Past exam questions"]}));if(mk.length&&pMerge(f.sub,{t:Date.now(),topics:mk})){nt=mk.length;push()}}toast("Saved: "+j.added+" new questions"+(nt?", "+nt+" topics created":""),3200)}
  if(a!=="ans"&&a!=="del")scrollTo(0,0);render()});
 document.addEventListener("input",ev=>{const k=ev.target.dataset.xf,f=xv.add;if(!k||!f)return;f[k]=k==="rep"?ev.target.checked:k==="sub"?+ev.target.value:ev.target.value;if(k!=="rep")f.res=null});
-document.addEventListener("change",async ev=>{const f=xv.add;if(!f)return;if(ev.target.id==="xfile"&&ev.target.files[0]){f.text=await ev.target.files[0].text();f.res=xParse(f.text);render()}else if(ev.target.dataset.xf&&ev.target.dataset.xf!=="text")render()});
+document.addEventListener("change",async ev=>{const f=xv.add;if(!f)return;if(ev.target.id==="xpdf"&&ev.target.files[0]){autoAdd(ev.target.files[0]);return}if(ev.target.id==="xfile"&&ev.target.files[0]){f.text=await ev.target.files[0].text();f.res=xParse(f.text);render()}else if(ev.target.dataset.xf&&ev.target.dataset.xf!=="text")render()});
 
 // ---- Entrance screens (copied from the preview) ----
 const UI_TABS=[["home","home","Home",["home","today"]],["plan","plan","Plan",["plan","planset"]],["practice","bolt","Practice",["practice","study","mock","drill","cards","ql"]],["progress","chart","Insights",["progress","progold"]],["library","book","Library",["library","topics","exams","notes","note","prompts","add","r7s","r7t"]]];
