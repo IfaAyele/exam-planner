@@ -1,0 +1,1308 @@
+{
+"exam": {
+"kind": "final",
+"subject": "English",
+"year": 2018
+},
+"questions": [
+{
+"n": 1,
+"q": "Aster: Do you prefer reading books or watching movies?\nBilen: ______",
+"o": [
+"I prefer read books.",
+"I'd rather watching movies.",
+"I prefer reading books to watching movies.",
+"I like better movies than books."
+],
+"a": "C",
+"why": "prefer X-ing to Y-ing",
+"topic": "Communicative Activities"
+},
+{
+"n": 2,
+"q": "Teacher: Global warming is the most serious current issue we face today.\nStudent: ______. The climate changes are visible everywhere.",
+"o": [
+"I totally agree with you",
+"I don't think so",
+"That makes no sense",
+"I completely disagree"
+],
+"a": "A",
+"why": "her next sentence supports the teacher",
+"topic": "Communicative Activities"
+},
+{
+"n": 3,
+"q": "Friend: I finally got the scholarship to study abroad!\nYou: ______",
+"o": [
+"Oh no, I am so sorry for your grief.",
+"That's wonderful! I am so happy for you!",
+"Why did you do that?",
+"I disagree with your choice."
+],
+"a": "B",
+"why": "good news gets congratulations",
+"topic": "Communicative Activities"
+},
+{
+"n": 4,
+"q": "Sister: My pet dog just passed away last night.\nBrother: ______",
+"o": [
+"Congratulations!",
+"I prefer cats anyway.",
+"Oh, I am so sorry to hear that. My deepest condolences.",
+"That's a great current issue."
+],
+"a": "C",
+"why": "sad news gets sympathy",
+"topic": "Communicative Activities"
+},
+{
+"n": 5,
+"q": "John: I believe social media does more harm than good to teenagers.\nSara: ______. It helps them connect with peers globally.",
+"o": [
+"I couldn't agree more",
+"I completely disagree",
+"You are absolutely right",
+"No doubt about it"
+],
+"a": "B",
+"why": "her reason contradicts John",
+"topic": "Communicative Activities"
+},
+{
+"n": 6,
+"q": "Waiter: Are you ready to order, sir?\nCustomer: ______",
+"o": [
+"Yes, I will have the roasted chicken, please.",
+"Yes, the kitchen is big.",
+"No, I prefer eating out.",
+"I bought this shirt yesterday."
+],
+"a": "A",
+"why": "answer and order together",
+"topic": "Communicative Activities"
+},
+{
+"n": 7,
+"q": "Receptionist: Good morning, how can I help you?\nGuest: ______",
+"o": [
+"I'd like to book a room for two nights.",
+"Yes, you can help me tomorrow.",
+"I don't know your name.",
+"The weather is nice."
+],
+"a": "A",
+"why": "state the hotel request",
+"topic": "Communicative Activities"
+},
+{
+"n": 8,
+"q": "Stranger: Excuse me, could you tell me where the nearest bank is?\nYou: ______",
+"o": [
+"Yes, I need some money.",
+"Go straight and turn left at the corner.",
+"The bank is closed yesterday.",
+"I agree with you."
+],
+"a": "B",
+"why": "give directions",
+"topic": "Communicative Activities"
+},
+{
+"n": 9,
+"q": "Manager: Why were you late for the meeting?\nEmployee: ______",
+"o": [
+"Because I prefer meetings in the morning.",
+"I'm sorry, my car broke down on the way.",
+"Yes, the meeting was very productive.",
+"I am happy you asked."
+],
+"a": "B",
+"why": "apology plus reason",
+"topic": "Communicative Activities"
+},
+{
+"n": 10,
+"q": "Ali: Would you mind opening the window?\nBeti: ______",
+"o": [
+"Yes, please open it.",
+"No, not at all. I'll open it right away.",
+"I agree with you completely.",
+"Yes, I mind opening the door."
+],
+"a": "B",
+"why": "'No' means I don't mind",
+"topic": "Communicative Activities"
+},
+{
+"n": 11,
+"q": "Mother: Don't forget to wash your hands before dinner.\nSon: ______",
+"o": [
+"I already did, mom.",
+"I don't like dinner.",
+"My hands are not in the kitchen.",
+"I prefer breakfast."
+],
+"a": "A",
+"why": "relevant reply to a reminder",
+"topic": "Communicative Activities"
+},
+{
+"n": 12,
+"q": "Shopkeeper\nCustomer: I am just browsing, thank you.: ______",
+"o": [
+"Can I help you find something?",
+"Do you want to leave?",
+"Are you buying or not?",
+"What is your name?"
+],
+"a": "A",
+"why": "polite offer of help",
+"topic": "Communicative Activities"
+},
+{
+"n": 13,
+"q": "Patient: Doctor, I have been suffering from a severe headache for two days.\nDoctor: ______",
+"o": [
+"I prefer headaches to stomachaches.",
+"Take this medicine and get some rest.",
+"You should go to a restaurant.",
+"I completely disagree."
+],
+"a": "B",
+"why": "doctor gives advice",
+"topic": "Communicative Activities"
+},
+{
+"n": 14,
+"q": "Passenger: How long does the flight to Nairobi take?\nFlight Attendant: ______",
+"o": [
+"It takes about two hours.",
+"Nairobi is a beautiful city.",
+"I am flying there too.",
+"The flight is delayed."
+],
+"a": "A",
+"why": "answer the duration",
+"topic": "Communicative Activities"
+},
+{
+"n": 15,
+"q": "Interviewer: What do you consider to be your greatest strength?\nCandidate: ______",
+"o": [
+"I am very bad at teamwork.",
+"I consider myself a very dedicated and hard-working person.",
+"I don't know anything about this job.",
+"My strength is not important."
+],
+"a": "B",
+"why": "positive, professional answer",
+"topic": "Communicative Activities"
+},
+{
+"n": 16,
+"q": "Arrange the sentences into a coherent paragraph:\na. Art is a universal expression of human emotion and creativity.\nb. Furthermore, it connects people across different cultures and eras.\nc. It takes many forms, such as painting, music, and literature.\nd. For instance, a simple painting can evoke deep feelings in a viewer.",
+"o": [
+"a c d b",
+"a d c b",
+"c a b d",
+"b c d a"
+],
+"a": "A",
+"why": "general, forms, example, extra point",
+"topic": "Paragraph Coherence"
+},
+{
+"n": 17,
+"q": "Arrange the sentences into a coherent paragraph:\na. However, luck and timing also play a significant role.\nb. Success is generally believed to require immense hard work.\nc. Ultimately, it is the combination of preparation and opportunity.\nd. Many highly successful individuals emphasize their early morning routines.",
+"o": [
+"b d a c",
+"b a d c",
+"d b a c"
+],
+"a": "A",
+"why": "claim, example, contrast, conclusion",
+"topic": "Paragraph Coherence"
+},
+{
+"n": 18,
+"q": "Arrange the sentences into a coherent paragraph:\na. Next, you must draft your ideas into full paragraphs.\nb. Finally, proofreading ensures your work is free of errors.\nc. Writing a good essay involves several key steps.\nd. First, you should outline your main points clearly.",
+"o": [
+"c d a b",
+"c a d b",
+"d a b c",
+"c d b a"
+],
+"a": "A",
+"why": "topic, first, next, finally",
+"topic": "Paragraph Coherence"
+},
+{
+"n": 19,
+"q": "Put the words in the correct order: time / will / get / unless / note / doctor's / you / a / off / not",
+"o": [
+"Unless you get a doctor's note time off you will not.",
+"You will not get time off unless you have a doctor's note.",
+"A doctor's note you will not get unless time off.",
+"You will not get a doctor's note unless time off you have."
+],
+"a": "B",
+"why": "subject, will not get, unless clause",
+"topic": "Jumbled Words"
+},
+{
+"n": 20,
+"q": "Put the words in the correct order: friends / prefer / surrounded / some / people / being / their / by",
+"o": [
+"Some people prefer being surrounded by their friends.",
+"Being surrounded by their friends prefer some people.",
+"Some friends prefer being surrounded by their people.",
+"People prefer being some friends surrounded by their."
+],
+"a": "A",
+"why": "subject, verb, gerund phrase",
+"topic": "Jumbled Words"
+},
+{
+"n": 21,
+"q": "Put the words in the correct order: summer / away / moved / family / in / his / he / from",
+"o": [
+"In his family he moved away from summer.",
+"He moved away from his family in summer.",
+"From his family in summer he moved away.",
+"He in summer away from his family moved."
+],
+"a": "B",
+"why": "place before time",
+"topic": "Jumbled Words"
+},
+{
+"n": 22,
+"q": "In a formal or semi-formal letter, the phrase \"Best regards,\" is used as the:",
+"o": [
+"Salutation",
+"Body",
+"Complimentary close",
+"Subject line"
+],
+"a": "C",
+"why": "it ends the letter before the signature",
+"topic": "Letter and Essay Types"
+},
+{
+"n": 23,
+"q": "The address of the person to whom we are writing the letter is known as the:",
+"o": [
+"Sender's address",
+"Receiver's address",
+"Salutation",
+"Reference line"
+],
+"a": "B",
+"why": "the person receiving it",
+"topic": "Letter and Essay Types"
+},
+{
+"n": 24,
+"q": "\"The young man glanced behind him, his heart pounding in his chest as he sprinted into the dark alley, desperately trying to run away from the police.\" This type of writing is most likely:",
+"o": [
+"Descriptive",
+"Argumentative",
+"Narrative",
+"Expository"
+],
+"a": "C",
+"why": "it tells a sequence of events",
+"topic": "Letter and Essay Types"
+},
+{
+"n": 25,
+"q": "Which one of the following sentences is correctly punctuated?",
+"o": [
+"\"I cannot believe it!\" she shouted.",
+"\"I cannot believe it\" she shouted!",
+"\"I cannot believe it,\" she shouted!",
+"\"I cannot believe it!\" she shouted."
+],
+"a": null,
+"why": "source key is wrong or unclear: A and D are identical",
+"topic": "Punctuation and Capitalization"
+},
+{
+"n": 26,
+"q": "Which one of the following has correct capitalization?",
+"o": [
+"My uncle speaks English, french, and Amharic.",
+"My uncle speaks english, French, and Amharic.",
+"My uncle speaks English, French, and Amharic.",
+"my uncle speaks English, French, and amharic."
+],
+"a": "C",
+"why": "languages are capitalized",
+"topic": "Punctuation and Capitalization"
+},
+{
+"n": 27,
+"q": "Which sentence is correctly punctuated?",
+"o": [
+"Addis Ababa the capital of Ethiopia is growing fast.",
+"Addis Ababa, the capital of Ethiopia, is growing fast.",
+"Addis Ababa the capital of Ethiopia, is growing fast.",
+"Addis Ababa, the capital of Ethiopia is growing fast."
+],
+"a": "B",
+"why": "commas around an appositive",
+"topic": "Punctuation and Capitalization"
+},
+{
+"n": 28,
+"q": "Choose the correctly punctuated sentence.",
+"o": [
+"We need to buy: milk, bread and sugar.",
+"We need to buy milk, bread, and sugar.",
+"We need to buy; milk, bread and sugar.",
+"We need to buy milk bread and, sugar."
+],
+"a": "B",
+"why": "commas separate list items",
+"topic": "Punctuation and Capitalization"
+},
+{
+"n": 29,
+"q": "Choose the word which is written in correct spelling.",
+"o": [
+"spectacular",
+"spectacular",
+"procrastinate",
+"procrastinate"
+],
+"a": null,
+"why": "source options repeat, answer unclear",
+"topic": "Spelling"
+},
+{
+"n": 30,
+"q": "Which of the following groups of words is spelled entirely correctly?",
+"o": [
+"economy, nominet, substantive",
+"economy, nominate, substantiv",
+"economy, nominate, substantive",
+"economy, nominate, substantive"
+],
+"a": null,
+"why": "source options C and D are identical",
+"topic": "Spelling"
+},
+{
+"n": 31,
+"q": "\"She was a tall, blonde girl with careless hair that blew wildly in the wind, and her bright blue eyes sparkled under the afternoon sun.\" What kind of paragraph is this?",
+"o": [
+"Narrative",
+"Descriptive",
+"Argumentative",
+"Expository"
+],
+"a": "B",
+"why": "it describes appearance",
+"topic": "Letter and Essay Types"
+},
+{
+"n": 32,
+"q": "\"Teachers should take more responsibility for shaping the moral character of their students, as they spend a majority of their waking hours in the classroom.\" This sentence is most likely taken from an ______ essay.",
+"o": [
+"Argumentative",
+"Descriptive",
+"Narrative",
+"Instructional"
+],
+"a": "A",
+"why": "a claim with a reason",
+"topic": "Letter and Essay Types"
+},
+{
+"n": 33,
+"q": "After the accident, he suffered severe back pain ______ months.",
+"o": [
+"with",
+"from",
+"of",
+"by"
+],
+"a": null,
+"why": "source key says from, but 'for' is the usual word and is not offered",
+"topic": "Prepositions"
+},
+{
+"n": 34,
+"q": "In summer, she usually moves away ______ her family to attend a special camp.",
+"o": [
+"from",
+"of",
+"in",
+"at"
+],
+"a": "A",
+"why": "move away from",
+"topic": "Prepositions"
+},
+{
+"n": 35,
+"q": "Extroverts typically prefer being surrounded ______ their friends.",
+"o": [
+"with",
+"by",
+"around",
+"among"
+],
+"a": "B",
+"why": "surrounded by",
+"topic": "Prepositions"
+},
+{
+"n": 36,
+"q": "The committee ______ seven experienced members.",
+"o": [
+"consists in",
+"consists of",
+"consists with",
+"consists from"
+],
+"a": "B",
+"why": "consist of",
+"topic": "Prepositions"
+},
+{
+"n": 37,
+"q": "If she had studied harder, she ______ the exam.",
+"o": [
+"would pass",
+"will pass",
+"would have passed",
+"passed"
+],
+"a": "C",
+"why": "third conditional",
+"topic": "Conditionals and Wishes"
+},
+{
+"n": 38,
+"q": "If you mix red and yellow, you ______ orange. (Zero Conditional)",
+"o": [
+"will get",
+"would get",
+"get",
+"got"
+],
+"a": "C",
+"why": "zero conditional uses present simple",
+"topic": "Conditionals and Wishes"
+},
+{
+"n": 39,
+"q": "If it rains tomorrow, we ______ the picnic.",
+"o": [
+"would cancel",
+"will cancel",
+"canceled",
+"cancel"
+],
+"a": "B",
+"why": "first conditional",
+"topic": "Conditionals and Wishes"
+},
+{
+"n": 40,
+"q": "\"Do you clean your room?\" my mother asked. My mother asked me if I ______ my room.",
+"o": [
+"clean",
+"cleaned",
+"was cleaning",
+"had cleaned"
+],
+"a": "B",
+"why": "tense shifts back",
+"topic": "Reported Speech"
+},
+{
+"n": 41,
+"q": "\"I will call you later,\" he said. He said that he ______ call me later.",
+"o": [
+"will",
+"would",
+"can",
+"shall"
+],
+"a": "B",
+"why": "will becomes would",
+"topic": "Reported Speech"
+},
+{
+"n": 42,
+"q": "I am so short. I wish I ______ taller.",
+"o": [
+"am",
+"was",
+"were",
+"had been"
+],
+"a": "C",
+"why": "wish plus were",
+"topic": "Conditionals and Wishes"
+},
+{
+"n": 43,
+"q": "The manager decided to delay ______ the new software until next month.",
+"o": [
+"launch",
+"launching",
+"to launch",
+"launched"
+],
+"a": "B",
+"why": "delay plus gerund",
+"topic": "Gerunds and Infinitives"
+},
+{
+"n": 44,
+"q": "Despite the challenges, she really wants ______ her degree this year.",
+"o": [
+"finish",
+"finishing",
+"to finish",
+"finished"
+],
+"a": "C",
+"why": "want plus infinitive",
+"topic": "Gerunds and Infinitives"
+},
+{
+"n": 45,
+"q": "The manager, along with his assistants, ______ attending the conference right now.",
+"o": [
+"is",
+"are",
+"were",
+"have been"
+],
+"a": "A",
+"why": "verb agrees with manager",
+"topic": "Subject-Verb Agreement"
+},
+{
+"n": 46,
+"q": "We need to buy more fruits, ______ some vegetables for the salad.",
+"o": [
+"as well as",
+"also",
+"in addition",
+"beside"
+],
+"a": "A",
+"why": "as well as adds items",
+"topic": "Connectors and Pronouns"
+},
+{
+"n": 47,
+"q": "Due to the economic crisis, the company had to lay ______ fifty workers.",
+"o": [
+"out",
+"down",
+"off",
+"over"
+],
+"a": "C",
+"why": "lay off means dismiss",
+"topic": "Phrasal Verbs"
+},
+{
+"n": 48,
+"q": "Neither the students nor the teacher ______ aware of the sudden schedule change.",
+"o": [
+"was",
+"were",
+"are",
+"have been"
+],
+"a": "A",
+"why": "verb agrees with nearer subject",
+"topic": "Subject-Verb Agreement"
+},
+{
+"n": 49,
+"q": "By the time the police arrived, the thief ______ away.",
+"o": [
+"ran",
+"runs",
+"has run",
+"had run"
+],
+"a": "D",
+"why": "past perfect for the earlier action",
+"topic": "Tenses and Voice"
+},
+{
+"n": 50,
+"q": "The book ______ I borrowed from the library is very interesting.",
+"o": [
+"who",
+"whom",
+"whose",
+"which"
+],
+"a": "D",
+"why": "which for things",
+"topic": "Connectors and Pronouns"
+},
+{
+"n": 51,
+"q": "I am looking forward ______ you soon.",
+"o": [
+"to see",
+"seeing",
+"to seeing",
+"see"
+],
+"a": "C",
+"why": "look forward to plus -ing",
+"topic": "Gerunds and Infinitives"
+},
+{
+"n": 52,
+"q": "They are used to ______ up early in the morning.",
+"o": [
+"wake",
+"waking",
+"woke",
+"waken"
+],
+"a": "B",
+"why": "be used to plus -ing",
+"topic": "Gerunds and Infinitives"
+},
+{
+"n": 53,
+"q": "______ he was tired, he finished his assignment.",
+"o": [
+"Because",
+"Although",
+"However",
+"Since"
+],
+"a": "B",
+"why": "contrast",
+"topic": "Connectors and Pronouns"
+},
+{
+"n": 54,
+"q": "I would rather you ______ home now; it is getting dark.",
+"o": [
+"go",
+"went",
+"going",
+"gone"
+],
+"a": "B",
+"why": "would rather plus past form",
+"topic": "Conditionals and Wishes"
+},
+{
+"n": 55,
+"q": "Selam is ______ intelligent that she easily solved the puzzle.",
+"o": [
+"such",
+"too",
+"so",
+"very"
+],
+"a": "C",
+"why": "so ... that",
+"topic": "Connectors and Pronouns"
+},
+{
+"n": 56,
+"q": "He asked me where ______ going.",
+"o": [
+"was I",
+"I was",
+"am I",
+"I am"
+],
+"a": "B",
+"why": "statement word order",
+"topic": "Reported Speech"
+},
+{
+"n": 57,
+"q": "The house ______ last year by a famous architect.",
+"o": [
+"builds",
+"built",
+"was built",
+"has built"
+],
+"a": "C",
+"why": "past passive",
+"topic": "Tenses and Voice"
+},
+{
+"n": 58,
+"q": "You had better ______ an umbrella. It looks like it will rain.",
+"o": [
+"take",
+"to take",
+"taking",
+"took"
+],
+"a": "A",
+"why": "had better plus base verb",
+"topic": "Gerunds and Infinitives"
+},
+{
+"n": 59,
+"q": "______ of the heavy rain, the football match was postponed.",
+"o": [
+"Because",
+"In spite",
+"Due to the fact",
+"Because of"
+],
+"a": "D",
+"why": "because of plus noun",
+"topic": "Connectors and Pronouns"
+},
+{
+"n": 60,
+"q": "Scarcely had she finished the exam ______ the bell rang.",
+"o": [
+"than",
+"when",
+"then",
+"while"
+],
+"a": "B",
+"why": "scarcely ... when",
+"topic": "Connectors and Pronouns"
+},
+{
+"n": 61,
+"q": "She has been living in Addis Ababa ______ 2015.",
+"o": [
+"for",
+"since",
+"in",
+"from"
+],
+"a": "B",
+"why": "since plus a point in time",
+"topic": "Prepositions"
+},
+{
+"n": 62,
+"q": "I didn't mean to offend you; I just wanted to point ______ the error.",
+"o": [
+"in",
+"up",
+"out",
+"on"
+],
+"a": "C",
+"why": "point out",
+"topic": "Phrasal Verbs"
+},
+{
+"n": 63,
+"q": "Could you please turn ______ the lights before leaving the room?",
+"o": [
+"off",
+"out",
+"down",
+"up"
+],
+"a": "A",
+"why": "turn off",
+"topic": "Phrasal Verbs"
+},
+{
+"n": 64,
+"q": "The teacher made the students ______ the exercise again.",
+"o": [
+"to do",
+"doing",
+"do",
+"did"
+],
+"a": "C",
+"why": "make plus base verb",
+"topic": "Gerunds and Infinitives"
+},
+{
+"n": 65,
+"q": "If he ______ the truth, I wouldn't be angry now. (Mixed conditional context)",
+"o": [
+"tells",
+"told",
+"has told",
+"had told"
+],
+"a": "D",
+"why": "mixed conditional",
+"topic": "Conditionals and Wishes"
+},
+{
+"n": 66,
+"q": "Choose the sentence closest in meaning: \"You will not receive your pension unless you give a written notice prior to your retirement.\"",
+"o": [
+"A written notice is mandatory before retiring in order to get your pension.",
+"You can get your pension without a written notice if you retire early.",
+"You must give written notice after retiring to receive your pension.",
+"Written notice is optional for receiving your pension."
+],
+"a": "A",
+"why": "unless means a required condition",
+"topic": "Sentence Comprehension"
+},
+{
+"n": 67,
+"q": "Choose the sentence closest in meaning: \"When I was younger, I should not have taken my education for granted.\"",
+"o": [
+"I am proud of how I handled my education when I was young.",
+"I regret that I did not value my education properly in my youth.",
+"My education was granted to me when I was young.",
+"I did not have any education when I was younger."
+],
+"a": "B",
+"why": "should not have shows regret",
+"topic": "Sentence Comprehension"
+},
+{
+"n": 68,
+"q": "Choose the sentence closest in meaning: \"You will not get time off work unless you present a valid doctor's note.\"",
+"o": [
+"A doctor's note guarantees you will be fired from work.",
+"You can take time off without seeing a doctor.",
+"Presenting a doctor's note is a necessary condition for getting time off.",
+"Doctors are not allowed to give notes for time off work."
+],
+"a": "C",
+"why": "unless means a necessary condition",
+"topic": "Sentence Comprehension"
+},
+{
+"n": 69,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: What is the central theme of Passage 1?",
+"o": [
+"The benefits of social media on relationships.",
+"The physical health challenges of the modern world.",
+"The importance of recognizing and addressing mental health.",
+"How to become a professional therapist."
+],
+"a": "C",
+"why": "whole passage is about mental health",
+"topic": "Reading Comprehension"
+},
+{
+"n": 70,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: According to paragraph 1, why do many individuals hide their mental health struggles?",
+"o": [
+"They enjoy suffering in silence.",
+"They believe physical health is less important.",
+"They fear the societal stigma and being seen as weak.",
+"They cannot afford medical treatment."
+],
+"a": "C",
+"why": "paragraph 1 names stigma and weakness",
+"topic": "Reading Comprehension"
+},
+{
+"n": 71,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: In paragraph 2, the word aggravate most likely means:",
+"o": [
+"To improve or heal.",
+"To make a problem worse or more severe.",
+"To completely ignore.",
+"To diagnose quickly."
+],
+"a": "B",
+"why": "stress worsens conditions",
+"topic": "Reading Comprehension"
+},
+{
+"n": 72,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: In paragraph 2, the pronoun \"they\" refers to:",
+"o": [
+"Social media platforms.",
+"Individuals.",
+"These issues (factors affecting mental health).",
+"Childhood traumas."
+],
+"a": "C",
+"why": "'these issues ... they'",
+"topic": "Reading Comprehension"
+},
+{
+"n": 73,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: According to the passage, what effect does excessive social media use have on individuals?",
+"o": [
+"It builds strong emotional resilience.",
+"It leads to feelings of isolation and inadequacy.",
+"It helps cure clinical depression.",
+"It replaces the need for professional therapy."
+],
+"a": "B",
+"why": "stated in paragraph 2",
+"topic": "Reading Comprehension"
+},
+{
+"n": 74,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: What can be inferred from the passage about the relationship between physical and mental health?",
+"o": [
+"Physical health is much easier to diagnose and treat than mental health.",
+"Mental health is dependent solely on physical exercises.",
+"Physical health is entirely unrelated to emotional well-being.",
+"Mental health is more important than physical health."
+],
+"a": "A",
+"why": "paragraph 1 contrasts easy to treat with hidden",
+"topic": "Reading Comprehension"
+},
+{
+"n": 75,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: In paragraph 3, the word Ultimately most closely means:",
+"o": [
+"In the beginning.",
+"Partially.",
+"In the end; fundamentally.",
+"Rarely."
+],
+"a": "C",
+"why": "final, most important point",
+"topic": "Reading Comprehension"
+},
+{
+"n": 76,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: According to paragraph 3, what is suggested when self-care methods are not enough?",
+"o": [
+"To sleep more often.",
+"To quit one's job to avoid stress.",
+"To seek professional support from therapists.",
+"To delete all social media accounts immediately."
+],
+"a": "C",
+"why": "stated in paragraph 3",
+"topic": "Reading Comprehension"
+},
+{
+"n": 77,
+"q": "Passage 1: The Importance of Mental Health\n(1) Mental health is a crucial component of overall well-being, yet it is frequently neglected in modern society. While physical health issues are easily identified and treated, mental health struggles often remain hidden due to societal stigma. Many individuals suffer in silence, believing that acknowledging their emotional or psychological pain is a sign of weakness. However, mental health is just as important as physical health, and neglecting it can severely impact a person's quality of life, relationships, and professional success.\n(2) Various factors can negatively affect one's psychological well-being. Chronic stress from work, unresolved childhood trauma, and unhealthy relationships are known to aggravate underlying mental health conditions. Furthermore, in today's fast-paced digital world, excessive use of social media often leads to feelings of inadequacy and isolation. When these issues are left unaddressed, they can escalate into severe anxiety disorders or clinical depression, making everyday tasks feel insurmountable.\n(3) Addressing mental health requires a proactive approach. Regular exercise, a balanced diet, and sufficient sleep form a strong foundation for emotional resilience. Additionally, engaging in mindfulness practices such as meditation can help manage stress. However, self-care is sometimes not enough. When individuals feel overwhelmed, it is vital to seek professional support. Ultimately, consulting therapists or counselors is the most effective way to navigate deep-rooted psychological challenges and achieve long-term mental stability.\n\nQuestion: Which of the following is NOT mentioned as a foundational practice for emotional resilience?",
+"o": [
+"Regular exercise",
+"Sufficient sleep",
+"Taking strong medication",
+"A balanced diet"
+],
+"a": "C",
+"why": "paragraph 3 lists exercise, diet, sleep",
+"topic": "Reading Comprehension"
+},
+{
+"n": 78,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: What is the main purpose of Passage 2?",
+"o": [
+"To explain why hard skills are completely obsolete.",
+"To compare hard skills and soft skills, highlighting the growing importance of soft skills.",
+"To teach readers how to write a computer program.",
+"To argue that artificial intelligence will replace all human workers."
+],
+"a": "B",
+"why": "it compares the two",
+"topic": "Reading Comprehension"
+},
+{
+"n": 79,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: Which of the following is an example of a hard skill according to the passage?",
+"o": [
+"Teamwork",
+"Emotional intelligence",
+"Accounting",
+"Adaptability"
+],
+"a": "C",
+"why": "listed in paragraph 1",
+"topic": "Reading Comprehension"
+},
+{
+"n": 80,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: In paragraph 2, the pronoun \"it\" refers to:",
+"o": [
+"The hard skill of coding.",
+"A software engineer.",
+"Their soft skills.",
+"A particular profession."
+],
+"a": "C",
+"why": "'it is their soft skills that ...'",
+"topic": "Reading Comprehension"
+},
+{
+"n": 81,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: Why do human resource experts consider soft skills more valuable for long-term growth?",
+"o": [
+"Soft skills are much cheaper to learn than hard skills.",
+"Soft skills are harder to teach to an employee than technical skills.",
+"Artificial intelligence possesses high soft skills.",
+"Hard skills cannot be transferred to different industries."
+],
+"a": "B",
+"why": "technical skills can be trained",
+"topic": "Reading Comprehension"
+},
+{
+"n": 82,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: Based on the passage, what is the impact of artificial intelligence on the workforce?",
+"o": [
+"It makes human-centric soft skills more highly valued.",
+"It performs all the interpersonal communication for employees.",
+"It eliminates the need for problem-solving skills.",
+"It teaches hard skills to stubborn workers."
+],
+"a": "A",
+"why": "last sentence of the passage",
+"topic": "Reading Comprehension"
+},
+{
+"n": 83,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: Which word in paragraph 2 means \"capable of being moved from one place/job to another\"?",
+"o": [
+"Interpersonal",
+"Transferable",
+"Collaborative",
+"Specific"
+],
+"a": "B",
+"why": "'highly transferable across industries'",
+"topic": "Reading Comprehension"
+},
+{
+"n": 84,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: What can be inferred about an employee with excellent hard skills but poor soft skills?",
+"o": [
+"They will easily become the CEO of the company.",
+"They might struggle to work effectively in a team environment.",
+"They will definitely be replaced by artificial intelligence tomorrow.",
+"They are highly adaptable to sudden project changes."
+],
+"a": "B",
+"why": "soft skills are needed for teamwork",
+"topic": "Reading Comprehension"
+},
+{
+"n": 85,
+"q": "Passage 2: The Value of Soft Skills\n(1) In the modern workforce, the criteria for hiring have shifted significantly. Traditionally, employers placed a heavy emphasis on \"hard skills\"—the specific, teachable abilities and technical knowledge required to perform a job. For example, programming, accounting, and fluency in a foreign language are considered hard skills. While these abilities remain essential, extensive researches show that they are no longer sufficient on their own to guarantee career success in today's highly collaborative work environments.\n(2) Enter \"soft skills,\" which refer to interpersonal attributes, communication abilities, and personality traits that dictate how individuals interact with others. Soft skills include emotional intelligence, teamwork, adaptability, and problem-solving. Unlike hard skills, which are specific to a particular profession, soft skills are highly transferable across different industries. A software engineer, for instance, needs the hard skill of coding, but it is their soft skills that allow them to effectively communicate their progress to their team and adapt to sudden changes in a project.\n(3) When comparing the two, many human resource experts argue that soft skills are actually more valuable for long-term growth in the current corporate world. An employee lacking a specific technical skill can easily be trained or sent to a workshop. However, it is much more difficult to teach an arrogant employee how to be empathetic or how to collaborate effectively. As artificial intelligence continues to automate routine tasks, the human-centric soft skills will increasingly separate great employees from average ones.\n\nQuestion: How do hard skills differ from soft skills based on paragraph 2?",
+"o": [
+"Hard skills dictate how we interact with others, while soft skills do not.",
+"Hard skills are generally specific to a profession, while soft skills apply across industries.",
+"Hard skills involve emotional intelligence, whereas soft skills involve coding.",
+"There is no actual difference between the two in the modern workforce."
+],
+"a": "B",
+"why": "stated in paragraph 2",
+"topic": "Reading Comprehension"
+},
+{
+"n": 86,
+"q": "Because of the sharp drop in sales, the factory had to ______ a large number of employees.",
+"o": [
+"lay off",
+"put off",
+"take over",
+"bring up"
+],
+"a": "A",
+"why": "lay off means dismiss",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 87,
+"q": "The new diet plan mostly ______ of fresh vegetables, lean proteins, and whole grains.",
+"o": [
+"consists",
+"contains",
+"involves",
+"comprises"
+],
+"a": "A",
+"why": "consists of",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 88,
+"q": "The university offers scholarships for mathematics ______ physics students.",
+"o": [
+"as well as",
+"also",
+"in addition",
+"beside"
+],
+"a": "A",
+"why": "as well as joins two nouns",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 89,
+"q": "He is regarded as an expert in ______ economy.",
+"o": [
+"the",
+"a",
+"an",
+"no article"
+],
+"a": "D",
+"why": "source key; the field in general takes no article",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 90,
+"q": "The committee decided to ______ her for the prestigious award because of her excellent performance.",
+"o": [
+"terminate",
+"nominate",
+"procrastinate",
+"aggravate"
+],
+"a": "B",
+"why": "nominate means propose",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 91,
+"q": "Instead of starting his assignment, he continued to ______ until the night before the deadline.",
+"o": [
+"procrastinate",
+"fascinate",
+"accelerate",
+"nominate"
+],
+"a": "A",
+"why": "procrastinate means delay",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 92,
+"q": "The view from the top of the mountain at sunrise was absolutely ______.",
+"o": [
+"boring",
+"spectacular",
+"substantive",
+"terrible"
+],
+"a": "B",
+"why": "spectacular means impressive",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 93,
+"q": "The lawyer presented ______ evidence that completely changed the outcome of the trial.",
+"o": [
+"trivial",
+"substantive",
+"weak",
+"irrelevant"
+],
+"a": "B",
+"why": "substantive means significant",
+"topic": "Vocabulary in Context"
+},
+{
+"n": 94,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: The old building was demolished to make way for a new shopping mall.",
+"o": [
+"repaired",
+"constructed",
+"pulled down",
+"painted"
+],
+"a": "C",
+"why": "demolished means pulled down",
+"topic": "Word Substitution"
+},
+{
+"n": 95,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: You should look into the matter before making a final decision.",
+"o": [
+"investigate",
+"ignore",
+"forget",
+"hide"
+],
+"a": "A",
+"why": "look into means investigate",
+"topic": "Word Substitution"
+},
+{
+"n": 96,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: Her continuous complaints began to annoy everyone in the office.",
+"o": [
+"please",
+"irritate",
+"entertain",
+"assist"
+],
+"a": "B",
+"why": "annoy means irritate",
+"topic": "Word Substitution"
+},
+{
+"n": 97,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: The disease is highly contagious, so the patient must be isolated.",
+"o": [
+"curable",
+"harmless",
+"infectious",
+"rare"
+],
+"a": "C",
+"why": "contagious means infectious",
+"topic": "Word Substitution"
+},
+{
+"n": 98,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: The students were asked to hand in their exam papers when the bell rang.",
+"o": [
+"distribute",
+"submit",
+"tear up",
+"hide"
+],
+"a": "B",
+"why": "hand in means submit",
+"topic": "Word Substitution"
+},
+{
+"n": 99,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: The government is trying to eradicate poverty in rural areas.",
+"o": [
+"increase",
+"eliminate",
+"support",
+"ignore"
+],
+"a": "B",
+"why": "eradicate means eliminate",
+"topic": "Word Substitution"
+},
+{
+"n": 100,
+"q": "Choose the word that keeps the meaning if substituted for the underlined word: It is vital that you bring your identification card to the exam hall.",
+"o": [
+"optional",
+"unnecessary",
+"crucial",
+"rare"
+],
+"a": "C",
+"why": "vital means crucial",
+"topic": "Word Substitution"
+}
+]
+}
